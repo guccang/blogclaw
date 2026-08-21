@@ -58,7 +58,7 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 		`class="recent-grid"`, `class="recent-card has-media"`, `loading="lazy"`, "迁移过程与关键决定",
 		`class="daily-quote"`, `id="dailyQuote"`, "今日格言",
 		`id="celadonStage"`, `id="celadonCanvas"`, `data-celadon-mode="ambient"`,
-		`/js/celadon_rain_lab.js?v=10`, `/css/main.css?v=themes-1`,
+		`/js/celadon_rain_lab.js?v=11`, `/css/theme.css?v=11`, `/css/main.css?v=themes-1`,
 		`id="mainCeladonControls"`, `data-celadon-wind-direction`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="rain"`,
 		`data-celadon-setting="lightPosition"`, `data-celadon-setting="lightVertical"`,
@@ -202,6 +202,8 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 		`setAmbientPaused`, `resetAmbientSettings`, `window.localStorage.removeItem`,
 		`setAmbientReady(true)`, `setAmbientReady(false)`, `ambientPaused`,
 		`syncAmbientInspectorLayout`, `ambientControls.addEventListener('toggle'`,
+		`sceneAspectRatio`, `captureAmbientSceneGeometry`, `syncAmbientSceneGeometry`,
+		`--celadon-scene-height`,
 		`ambientHero.dataset.celadonInspector`, `self.resize()`,
 		`ambientControls.contains(event.target)`,
 		`far_rain`, `middle_rain`, `near_rain`, `stepSimulation`, `refraction_shift`,
@@ -279,8 +281,10 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 		`linear-gradient(90deg`, `pointer-events: none`,
 		`.query-hero[data-celadon-ready="true"] > .site-page-hero__exhibit`,
 		`visibility: hidden`, `.main-celadon-controls`,
-		`[data-celadon-inspector="open"]`, `grid-template-columns: minmax(0, 1fr) 292px`,
-		`right: 312px`, `grid-template-rows: 280px auto`, `grid-row: 2`,
+		`[data-celadon-inspector="open"]`, `--celadon-scene-height`,
+		`grid-template-columns: repeat(4, minmax(0, 1fr))`,
+		`grid-template-columns: repeat(2, minmax(0, 1fr))`,
+		`grid-column: 1 / -1`, `grid-row: 2`,
 		`max-height: min(42vh, 260px)`, `height: 220px`,
 		`.main-celadon-controls:not([open])`, `width: 128px`,
 		`.main-celadon-controls__compact-label`, `.main-celadon-source-picker`,
@@ -292,6 +296,20 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 	}
 	if regexp.MustCompile(`(?s)\.main-celadon-controls\s*\{\s*position:\s*fixed`).MatchString(styles) {
 		t.Error("main celadon controls must not use the viewport-covering fixed drawer")
+	}
+	openHeroRule := regexp.MustCompile(`(?s)html\[data-theme="atlas-celadon"\] \.query-hero\[data-celadon-ready="true"\]\[data-celadon-inspector="open"\] \{([^}]*)\}`).FindStringSubmatch(styles)
+	if len(openHeroRule) != 2 {
+		t.Fatal("main celadon open inspector layout rule missing")
+	}
+	if strings.Contains(openHeroRule[1], "min-height: 520px") || strings.Contains(openHeroRule[1], "grid-template-columns: minmax(0, 1fr) 292px") {
+		t.Error("main celadon inspector must preserve the closed main scene aspect instead of creating a tall side preview")
+	}
+	openStageRule := regexp.MustCompile(`(?s)html\[data-theme="atlas-celadon"\] \.query-hero\[data-celadon-ready="true"\]\[data-celadon-inspector="open"\] > \.main-celadon-stage,\s*html\[data-theme="atlas-celadon"\] \.query-hero\[data-celadon-ready="true"\]\[data-celadon-inspector="open"\]::after \{([^}]*)\}`).FindStringSubmatch(styles)
+	if len(openStageRule) != 2 {
+		t.Fatal("main celadon open scene sizing rule missing")
+	}
+	if strings.Contains(openStageRule[1], "right: 312px") || strings.Contains(openStageRule[1], "height: 280px") {
+		t.Error("main celadon inspector must not shift or stretch the WebGL scene")
 	}
 	for _, forbidden := range []string{"ambientSettingsPreset", "ambientNumericLimits", "restoreAmbientPreferences", "saveAmbientPreferences"} {
 		if strings.Contains(script, forbidden) {

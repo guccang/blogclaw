@@ -33,7 +33,7 @@ func TestNaturalMotionLabOwnsCeladonRainSample(t *testing.T) {
 		`id="tyndallToggle"`, `id="tyndallStrengthControl"`, `id="mediumDensityControl"`,
 		`id="impactButton"`, `id="pauseButton"`, `id="resetButton"`,
 		`/js/theme.js?v=9`, `/css/theme.css?v=10`,
-		`/css/celadon_rain_lab.css?v=6`, `/js/celadon_rain_lab.js?v=10`,
+		`/css/celadon_rain_lab.css?v=6`, `/js/celadon_rain_lab.js?v=11`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="lightAngle"`,
 		`data-celadon-setting="lightRange"`, `data-celadon-setting="mediumDensity"`,
 		"北风 0°，N → S", "东风 90°，E → W", "南风 180°，S → N", "西风 270°，W → E",

@@ -44,7 +44,7 @@ func TestThemeManifestLoadsIsolatedImplementations(t *testing.T) {
 		`/css/themes/classic.css?v=1`,
 		`/css/themes/terminal.css?v=1`,
 		`/css/themes/watercolor.css?v=1`,
-		`/css/themes/atlas-celadon.css?v=1`,
+		`/css/themes/atlas-celadon.css?v=2`,
 		`/css/themes/atlas-dunhuang.css?v=1`,
 	} {
 		if !strings.Contains(manifest, expected) {

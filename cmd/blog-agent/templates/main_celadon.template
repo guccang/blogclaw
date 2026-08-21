@@ -89,5 +89,5 @@
 {{end}}
 
 {{define "main_celadon_script"}}
-    <script src="/js/celadon_rain_lab.js?v=10"></script>
+    <script src="/js/celadon_rain_lab.js?v=11"></script>
 {{end}}
