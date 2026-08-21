@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
     <title>004 敦煌暮色 · 自然动效实验室</title>
-    <script src="/js/theme.js?v=8"></script>
-    <link rel="stylesheet" href="/css/theme.css?v=9">
+    <script src="/js/theme.js?v=9"></script>
+    <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/dunhuang_motion_lab.css?v=2">
 </head>
 <body class="dunhuang-body">

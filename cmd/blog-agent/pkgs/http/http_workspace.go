@@ -81,7 +81,11 @@ func renderMainPage(w h.ResponseWriter, account string) {
 			IMAGE_URL:   imageURL,
 		})
 	}
-	tmpl, err := t.ParseFiles(GetTemplatePath("main.template"))
+	tmpl, err := t.ParseFiles(
+		GetTemplatePath("main.template"),
+		GetTemplatePath("main_celadon.template"),
+		GetTemplatePath("main_dunhuang.template"),
+	)
 	if err != nil {
 		h.Error(w, "Failed to parse main.template", h.StatusInternalServerError)
 		return

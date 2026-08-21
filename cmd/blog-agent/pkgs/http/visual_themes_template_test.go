@@ -74,13 +74,16 @@ func TestVisualThemeAtlasAppliesImplementedThemes(t *testing.T) {
 		"implementedThemes",
 		"'001': 'atlas-celadon'",
 		"'004': 'atlas-dunhuang'",
-		"'051': 'atlas-swiss'",
-		"'061': 'atlas-chrome'",
 		"dialog-apply",
 		"guccang-theme",
 	} {
 		if !strings.Contains(script, expected) {
 			t.Errorf("图鉴应用能力缺少 %q", expected)
+		}
+	}
+	for _, removed := range []string{"'051': 'atlas-swiss'", "'061': 'atlas-chrome'"} {
+		if strings.Contains(script, removed) {
+			t.Errorf("图鉴不应继续将参考主题标记为可应用：%q", removed)
 		}
 	}
 
@@ -111,7 +114,7 @@ func TestVisualThemeAtlasKeepsUnapprovedMotionOutOfDialog(t *testing.T) {
 		t.Fatalf("读取视觉主题模板失败: %v", err)
 	}
 	page := string(templateContent)
-	if !strings.Contains(page, `/js/visual_themes.js?v=7`) {
+	if !strings.Contains(page, `/js/visual_themes.js?v=8`) {
 		t.Error("视觉主题模板未更新脚本缓存版本")
 	}
 	for _, removed := range []string{"natural_motion.js", "natural_motion.css"} {
@@ -166,9 +169,9 @@ func TestVisualThemeAtlasPageIsWiredIntoTools(t *testing.T) {
 		`id="theme-gallery"`,
 		`data-hero-theme="006"`,
 		`/css/visual_themes.css?v=5`,
-		`/js/visual_themes.js?v=7`,
-		`/js/theme.js?v=8`,
-		`/css/theme.css?v=9`,
+		`/js/visual_themes.js?v=8`,
+		`/js/theme.js?v=9`,
+		`/css/theme.css?v=10`,
 	} {
 		if !strings.Contains(page, expected) {
 			t.Errorf("视觉主题模板缺少 %q", expected)

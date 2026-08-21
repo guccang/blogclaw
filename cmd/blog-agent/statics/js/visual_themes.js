@@ -163,9 +163,7 @@
 
     var implementedThemes = {
         '001': 'atlas-celadon',
-        '004': 'atlas-dunhuang',
-        '051': 'atlas-swiss',
-        '061': 'atlas-chrome'
+        '004': 'atlas-dunhuang'
     };
 
     function colorVariables(colors) {

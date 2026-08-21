@@ -1,0 +1,455 @@
+:root[data-theme] {
+    /* 兼容各历史页面的变量命名，迁移期间统一由语义令牌供色。 */
+    --bg: var(--ui-canvas);
+    --surface: var(--ui-surface);
+    --text: var(--ui-text);
+    --secondary: var(--ui-text-soft);
+    --muted: var(--ui-text-muted);
+    --accent: var(--ui-coral);
+    --accent-soft: var(--ui-coral-soft);
+    --navy: var(--ui-text);
+    --border: var(--ui-line-soft);
+    --font: var(--ui-font-sans);
+    --ink: var(--ui-text);
+    --ink-soft: var(--ui-text-soft);
+    --paper: var(--ui-surface);
+    --card: var(--ui-surface);
+    --canvas: var(--ui-canvas);
+    --line: var(--ui-line-soft);
+    --soft-line: var(--ui-line-soft);
+    --signal: var(--ui-sky);
+    --signal-soft: var(--ui-sky-soft);
+    --violet: var(--ui-rose);
+    --coral: var(--ui-coral);
+    --teal: var(--ui-success);
+    --orange: var(--ui-amber);
+    --orange-soft: var(--ui-amber-soft);
+    --green: var(--ui-success);
+    --clay: var(--ui-coral);
+    --blue-soft: var(--ui-sky-soft);
+    --danger: var(--ui-danger);
+    --danger-soft: var(--ui-coral-soft);
+    --shadow: 4px 4px 0 var(--ui-shadow);
+    --primary-color: var(--ui-surface-raised);
+    --primary-hover: var(--ui-amber-soft);
+    --secondary-color: var(--ui-line-soft);
+    --accent-color: var(--ui-coral);
+    --text-color: var(--ui-text);
+    --bg-color: var(--ui-canvas);
+    --card-bg: var(--ui-surface);
+    --lighter-bg: var(--ui-surface-raised);
+    --border-color: var(--ui-line-soft);
+    --success-color: var(--ui-success);
+    --warning-color: var(--ui-warning);
+    --danger-color: var(--ui-danger);
+    --code-bg: var(--ui-surface-raised);
+    --shadow-color: var(--ui-shadow-soft);
+    --text-dark: var(--ui-text);
+    --text-light: var(--ui-text-soft);
+    --bg-light: var(--ui-canvas);
+    --bg-white: var(--ui-surface);
+    --goal-bg: var(--ui-canvas);
+    --goal-card: var(--ui-surface);
+    --goal-card-hover: var(--ui-surface-raised);
+    --goal-accent: var(--ui-coral);
+    --goal-accent-light: var(--ui-coral-soft);
+    --goal-text: var(--ui-text);
+    --goal-text-secondary: var(--ui-text-soft);
+    --goal-text-muted: var(--ui-text-muted);
+    --goal-border: var(--ui-line-soft);
+    --goal-border-light: var(--ui-line-soft);
+    --goal-success: var(--ui-success);
+    --goal-warning: var(--ui-warning);
+    --goal-danger: var(--ui-danger);
+}
+
+html[data-theme] {
+    min-height: 100%;
+    background: var(--ui-canvas);
+    color-scheme: light;
+}
+
+html[data-theme] body {
+    min-height: 100vh;
+    background: var(--ui-canvas);
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+    transition: background-color .18s ease, color .18s ease;
+}
+
+html[data-theme] body::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+}
+
+html[data-theme] :where(h1, h2, h3, .brand, .page-title, .workspace-title) {
+    color: var(--ui-text);
+    font-family: var(--ui-font-display);
+}
+
+html[data-theme] :where(.eyebrow, .kicker, .label, time, code, pre, .metric-label, .stat-label) {
+    font-family: var(--ui-font-mono);
+}
+
+html[data-theme] :where(a) { color: inherit; }
+
+html[data-theme] :where(input, textarea, select) {
+    border-color: var(--ui-line-soft);
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+}
+
+html[data-theme] :where(input, textarea)::placeholder { color: var(--ui-text-muted); }
+
+html[data-theme] :where(button, [role="button"], .btn) {
+    border-color: var(--ui-line-soft);
+    font-family: var(--ui-font-sans);
+}
+
+html[data-theme] :where(button, a, input, textarea, select):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ui-amber) 52%, transparent);
+    outline-offset: 3px;
+}
+
+html[data-theme] body :where(
+    .card, .panel, .modal-content, .more-panel, .recent-card, .quick-item,
+    .goal-card, .goal-summary-card, .task-item, .reading-card, .book-card,
+    .tool-card, .product-card, .exercise-card, .clipboard-card, .stat-card,
+    .metric-card, .query-form, .result-card, .settings-section, .info-section
+) {
+    border-color: var(--ui-line-soft);
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+}
+
+html[data-theme] body :where(
+    .card, .panel, .recent-card, .goal-card, .goal-summary-card,
+    .reading-card, .book-card, .tool-card, .product-card, .exercise-card,
+    .clipboard-card, .stat-card, .metric-card
+) {
+    box-shadow: var(--ui-card-shadow, 4px 4px 0 var(--ui-shadow-soft));
+}
+
+html[data-theme] :where(.text-muted, .muted, .subtitle, .description, small) {
+    color: var(--ui-text-muted);
+}
+
+html[data-theme] :where(hr) { border-color: var(--ui-line-soft); }
+
+html[data-theme] body :where(
+    .password-container, .error-container, .login-container, .account-container,
+    .config-notice, .clipboard-composer, .clipboard-feed, .insight-card,
+    .summary-strip, .progress-card, .book-facts, .notes-section, .book-details,
+    .editor-panel, .preview-panel, .markdown-card, .comments-section,
+    .comment-card, .comment-form-container, .article-assistant-panel,
+    .answer-block, .pi-answer, .query-shell, .book-detail-container,
+    .add-form, .progress-section, .info-item, .reading-board
+) {
+    border-color: var(--ui-line-soft);
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+}
+
+html[data-theme] body :where(
+    .password-container, .error-container, .login-container, .config-notice,
+    .clipboard-composer, .insight-card, .progress-card, .notes-section,
+    .editor-panel, .preview-panel, .markdown-card, .comment-card,
+    .comment-form-container, .answer-block, .book-detail-container,
+    .progress-section, .info-item
+) {
+    box-shadow: var(--ui-card-shadow, 4px 4px 0 var(--ui-shadow-soft));
+}
+
+html[data-theme] body :where(
+    .btn-primary, .submit-btn, .search-button,
+    button[type="submit"], [id^="save"], [id^="create"]
+) {
+    background: var(--ui-coral) !important;
+    color: #fff8e9 !important;
+}
+
+html[data-theme] body :where(.btn-success) {
+    background: var(--ui-success) !important;
+    color: #fff8e9 !important;
+}
+
+html:not([data-theme]) .ui-theme-picker {
+    /* 经典原版不注入全站主题变量，仅在选择器内部提供中性配色。 */
+    --ui-surface: var(--theme-picker-surface, #ffffff);
+    --ui-text: var(--theme-picker-text, #24272d);
+    --ui-text-soft: var(--theme-picker-text-soft, #59616d);
+    --ui-text-muted: var(--theme-picker-text-muted, #77808c);
+    --ui-line: var(--theme-picker-line, #343a43);
+    --ui-line-soft: var(--theme-picker-line-soft, #cbd1d8);
+    --ui-coral: var(--theme-picker-accent, #d85c36);
+    --ui-coral-soft: var(--theme-picker-accent-soft, #f6d8ce);
+    --ui-shadow: var(--theme-picker-shadow, rgba(31, 36, 43, .28));
+    --ui-font-sans: var(--theme-picker-font-sans, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    --ui-font-mono: var(--theme-picker-font-mono, "Cascadia Mono", Consolas, "SFMono-Regular", monospace);
+}
+
+.ui-theme-picker {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    z-index: 10000;
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+}
+
+.ui-theme-picker__trigger {
+    display: inline-flex;
+    min-width: 92px;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border: 2px solid var(--ui-line);
+    border-radius: 999px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 3px 3px 0 var(--ui-shadow);
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.ui-theme-picker__trigger:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ui-shadow);
+}
+
+.ui-theme-picker__trigger:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ui-shadow);
+}
+
+.ui-theme-picker__trigger-mark {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.ui-theme-picker__panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(310px, calc(100vw - 28px));
+    padding: 14px;
+    border: 2px solid var(--ui-line);
+    border-radius: 17px;
+    background: var(--ui-surface);
+    box-shadow: 5px 5px 0 var(--ui-shadow);
+}
+
+.ui-theme-picker__panel[hidden] { display: none; }
+
+.ui-theme-picker__title {
+    margin: 0 0 10px;
+    color: var(--ui-text-soft);
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.ui-theme-picker__options {
+    display: grid;
+    max-height: min(430px, 62vh);
+    gap: 9px;
+    overflow-y: auto;
+}
+
+.ui-theme-picker__option {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 11px;
+    width: 100%;
+    padding: 9px;
+    align-items: center;
+    border: 1px solid var(--ui-line-soft);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ui-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-theme-picker__option:hover,
+.ui-theme-picker__option.is-selected {
+    border-color: var(--ui-coral);
+    background: color-mix(in srgb, var(--ui-coral-soft) 58%, var(--ui-surface));
+}
+
+.ui-theme-picker__option strong,
+.ui-theme-picker__option small { display: block; }
+
+.ui-theme-picker__option strong { margin-bottom: 3px; font-size: 13px; }
+
+.ui-theme-picker__option small { color: var(--ui-text-muted); font-size: 10px; }
+
+.ui-theme-picker__preview {
+    display: flex;
+    height: 48px;
+    padding: 8px;
+    align-items: flex-end;
+    gap: 5px;
+    border: 1px solid currentColor;
+    overflow: hidden;
+}
+
+.ui-theme-picker__preview i { display: block; border: 1px solid currentColor; }
+
+.ui-theme-picker__preview i:nth-child(1) { width: 33%; height: 70%; }
+
+.ui-theme-picker__preview i:nth-child(2) { width: 42%; height: 100%; }
+
+.ui-theme-picker__preview i:nth-child(3) { width: 25%; height: 52%; }
+
+@media (max-width: 640px) {
+html[data-page="main"] .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+.ui-theme-picker {
+        top: auto;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+.ui-theme-picker__trigger {
+        min-width: 78px;
+        min-height: 38px;
+        padding: 6px 11px;
+    }
+
+.ui-theme-picker__panel {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 10px);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+html[data-theme] body,
+.ui-theme-picker__trigger,
+.ui-theme-picker__option,
+html[data-page="main"] .quick-item,
+html[data-page="main"] .recent-card { transition: none !important; }
+
+}
+
+@media print {
+.ui-theme-picker { display: none !important; }
+
+html[data-theme] body::before { display: none; }
+
+}
+
+:root[data-theme^="atlas-"] {
+    --ui-canvas: var(--c1);
+    --ui-surface: color-mix(in srgb, var(--c1) 92%, var(--c2));
+    --ui-surface-raised: var(--c2);
+    --ui-text: var(--ink, var(--c5));
+    --ui-text-soft: color-mix(in srgb, var(--ui-text) 78%, var(--c1));
+    --ui-text-muted: color-mix(in srgb, var(--ui-text) 56%, var(--c1));
+    --ui-line: var(--ui-text);
+    --ui-line-soft: color-mix(in srgb, var(--ui-text) 26%, var(--c1));
+    --ui-cream: var(--c1);
+    --ui-amber: var(--accent, var(--c4));
+    --ui-amber-soft: color-mix(in srgb, var(--accent, var(--c4)) 24%, var(--c1));
+    --ui-coral: var(--accent, var(--c4));
+    --ui-coral-soft: color-mix(in srgb, var(--accent, var(--c4)) 20%, var(--c1));
+    --ui-sky: var(--c3);
+    --ui-sky-soft: color-mix(in srgb, var(--c3) 26%, var(--c1));
+    --ui-rose: var(--c3);
+    --ui-rose-soft: color-mix(in srgb, var(--c3) 22%, var(--c1));
+    --ui-success: var(--c3);
+    --ui-warning: var(--accent, var(--c4));
+    --ui-danger: var(--accent, var(--c4));
+    --ui-shadow: var(--ui-text);
+    --ui-shadow-soft: color-mix(in srgb, var(--ui-text) 14%, transparent);
+    --ui-dot: color-mix(in srgb, var(--ui-text) 8%, transparent);
+    --ui-font-display: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ui-font-body: Georgia, "Noto Serif SC", "Songti SC", serif;
+    --ui-font-sans: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ui-font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+    --ui-radius: 14px;
+    --ui-radius-sm: 9px;
+
+    --bg: var(--ui-canvas);
+    --surface: var(--ui-surface);
+    --text: var(--ui-text);
+    --secondary: var(--ui-text-soft);
+    --muted: var(--ui-text-muted);
+    --accent-soft: var(--ui-coral-soft);
+    --navy: var(--ui-text);
+    --border: var(--ui-line-soft);
+    --font: var(--ui-font-sans);
+    --paper: var(--ui-surface);
+    --card: var(--ui-surface);
+    --canvas: var(--ui-canvas);
+    --line: var(--ui-line-soft);
+    --soft-line: var(--ui-line-soft);
+    --signal: var(--ui-sky);
+    --signal-soft: var(--ui-sky-soft);
+    --violet: var(--ui-rose);
+    --coral: var(--ui-coral);
+    --coral-dark: color-mix(in srgb, var(--ui-coral) 82%, var(--ui-text));
+    --teal: var(--ui-success);
+    --orange: var(--ui-amber);
+    --orange-soft: var(--ui-amber-soft);
+    --green: var(--ui-success);
+    --green-soft: color-mix(in srgb, var(--c3) 22%, var(--c1));
+    --clay: var(--ui-coral);
+    --clay-dark: var(--coral-dark);
+    --blue-soft: var(--ui-sky-soft);
+    --danger: var(--ui-danger);
+    --danger-soft: var(--ui-coral-soft);
+    --shadow: 4px 4px 0 var(--ui-shadow);
+    --primary-color: var(--ui-surface-raised);
+    --primary-hover: var(--ui-amber-soft);
+    --secondary-color: var(--ui-line-soft);
+    --accent-color: var(--ui-coral);
+    --accent-hover: var(--coral-dark);
+    --text-color: var(--ui-text);
+    --bg-color: var(--ui-canvas);
+    --card-bg: var(--ui-surface);
+    --lighter-bg: var(--ui-surface-raised);
+    --border-color: var(--ui-line-soft);
+    --success-color: var(--ui-success);
+    --warning-color: var(--ui-warning);
+    --danger-color: var(--ui-danger);
+    --code-bg: var(--ui-surface-raised);
+    --shadow-color: var(--ui-shadow-soft);
+    --text-dark: var(--ui-text);
+    --text-light: var(--ui-text-soft);
+    --bg-light: var(--ui-canvas);
+    --bg-white: var(--ui-surface);
+    --goal-bg: var(--ui-canvas);
+    --goal-card: var(--ui-surface);
+    --goal-card-hover: var(--ui-surface-raised);
+    --goal-accent: var(--ui-coral);
+    --goal-accent-hover: var(--coral-dark);
+    --goal-accent-light: var(--ui-coral-soft);
+    --goal-text: var(--ui-text);
+    --goal-text-secondary: var(--ui-text-soft);
+    --goal-text-muted: var(--ui-text-muted);
+    --goal-border: var(--ui-line-soft);
+    --goal-border-light: var(--ui-line-soft);
+    --goal-success: var(--ui-success);
+    --goal-warning: var(--ui-warning);
+    --goal-danger: var(--ui-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+html[data-theme^="atlas-"] body::before { animation: none !important; }
+
+html[data-theme^="atlas-"] body :where(.quick-item, .recent-card, .card, .panel) { transition: none !important; }
+
+}
+
+html[data-theme^="atlas-"] body { background: transparent; }

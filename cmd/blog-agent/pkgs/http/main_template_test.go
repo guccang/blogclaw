@@ -11,13 +11,33 @@ import (
 	"time"
 )
 
-func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
-	tmpl, err := template.ParseFiles(filepath.Join("..", "..", "templates", "main.template"))
+func parseMainTemplateForTest(t *testing.T) *template.Template {
+	t.Helper()
+	templateDir := filepath.Join("..", "..", "templates")
+	tmpl, err := template.ParseFiles(
+		filepath.Join(templateDir, "main.template"),
+		filepath.Join(templateDir, "main_celadon.template"),
+		filepath.Join(templateDir, "main_dunhuang.template"),
+	)
 	if err != nil {
-		t.Fatalf("parse main.template: %v", err)
+		t.Fatalf("parse main templates: %v", err)
 	}
+	return tmpl
+}
+
+func readMainThemeTemplateForTest(t *testing.T, name string) string {
+	t.Helper()
+	content, err := os.ReadFile(filepath.Join("..", "..", "templates", name))
+	if err != nil {
+		t.Fatalf("read %s: %v", name, err)
+	}
+	return string(content)
+}
+
+func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
+	tmpl := parseMainTemplateForTest(t)
 	var output bytes.Buffer
-	err = tmpl.Execute(&output, MainPageData{
+	err := tmpl.Execute(&output, MainPageData{
 		USER_ACCOUNT: "ztt",
 		USER_AVATAR:  "Z",
 		RECENT_LINKS: []LinkData{{
@@ -38,7 +58,7 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 		`class="recent-grid"`, `class="recent-card has-media"`, `loading="lazy"`, "迁移过程与关键决定",
 		`class="daily-quote"`, `id="dailyQuote"`, "今日格言",
 		`id="celadonStage"`, `id="celadonCanvas"`, `data-celadon-mode="ambient"`,
-		`/js/celadon_rain_lab.js?v=10`, `/css/main.css?v=dunhuang-3`,
+		`/js/celadon_rain_lab.js?v=10`, `/css/main.css?v=themes-1`,
 		`id="mainCeladonControls"`, `data-celadon-wind-direction`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="rain"`,
 		`data-celadon-setting="lightPosition"`, `data-celadon-setting="lightVertical"`,
@@ -114,16 +134,6 @@ func TestMainStylesUseResponsiveReadingCards(t *testing.T) {
 		".recent-card-image",
 		"object-fit: cover",
 		".recent-grid { grid-template-columns: 1fr; }",
-		`:root[data-theme="watercolor"] .quick-item.primary { color: var(--ui-text); }`,
-		`:root[data-theme="watercolor"] .quick-item.primary small { color: var(--ui-text-muted); }`,
-		`.main-celadon-stage`, `html[data-theme="atlas-celadon"] .main-celadon-stage`,
-		`#celadonCanvas`, `.main-celadon-stage[data-render-state="error"]`,
-		`.query-hero[data-celadon-ready="true"] > .site-page-hero__exhibit`,
-		`.main-celadon-controls`, `.main-celadon-controls__body`,
-		`.main-dunhuang-stage`, `html[data-theme="atlas-dunhuang"] .main-dunhuang-stage`,
-		`#dunhuangCanvas`, `.main-dunhuang-stage[data-render-state="error"]`,
-		`.query-hero[data-dunhuang-ready="true"] > .site-page-hero__exhibit`,
-		`.main-dunhuang-controls`, `.main-dunhuang-controls__body`,
 	} {
 		if !strings.Contains(styles, expected) {
 			t.Fatalf("main.css missing %q", expected)
@@ -136,6 +146,36 @@ func TestMainStylesUseResponsiveReadingCards(t *testing.T) {
 	}
 	if !strings.Contains(string(language), ".site-page-hero__exhibit") {
 		t.Fatal("visual_language.css missing \".site-page-hero__exhibit\"")
+	}
+}
+
+func TestMainThemeTemplatesStayIsolated(t *testing.T) {
+	mainPage := readMainThemeTemplateForTest(t, "main.template")
+	for _, expected := range []string{
+		`{{template "main_celadon_stage" .}}`, `{{template "main_celadon_controls" .}}`,
+		`{{template "main_dunhuang_stage" .}}`, `{{template "main_dunhuang_controls" .}}`,
+	} {
+		if !strings.Contains(mainPage, expected) {
+			t.Errorf("main.template 缺少主题装配点 %q", expected)
+		}
+	}
+	for _, forbidden := range []string{"main-celadon", "main-dunhuang", "data-celadon", "data-dunhuang", "celadon_rain_lab", "dunhuang_motion_lab"} {
+		if strings.Contains(mainPage, forbidden) {
+			t.Errorf("main.template 混入具体主题实现 %q", forbidden)
+		}
+	}
+
+	celadonPage := readMainThemeTemplateForTest(t, "main_celadon.template")
+	dunhuangPage := readMainThemeTemplateForTest(t, "main_dunhuang.template")
+	for _, forbidden := range []string{"dunhuang", "data-dunhuang"} {
+		if strings.Contains(strings.ToLower(celadonPage), forbidden) {
+			t.Errorf("青瓷雨主页模板混入敦煌实现 %q", forbidden)
+		}
+	}
+	for _, forbidden := range []string{"celadon", "data-celadon"} {
+		if strings.Contains(strings.ToLower(dunhuangPage), forbidden) {
+			t.Errorf("敦煌主页模板混入青瓷实现 %q", forbidden)
+		}
 	}
 }
 
@@ -176,11 +216,7 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 		}
 	}
 
-	templateContent, err := os.ReadFile(filepath.Join("..", "..", "templates", "main.template"))
-	if err != nil {
-		t.Fatalf("read main template: %v", err)
-	}
-	page := string(templateContent)
+	page := readMainThemeTemplateForTest(t, "main_celadon.template")
 	settings := regexp.MustCompile(`data-celadon-setting="([^"]+)"`).FindAllStringSubmatch(page, -1)
 	if len(settings) != 15 {
 		t.Errorf("main celadon controls should expose 15 numeric settings, got %d", len(settings))
@@ -191,11 +227,10 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 		}
 	}
 	celadonStart := strings.Index(page, `id="mainCeladonControls"`)
-	dunhuangStart := strings.Index(page, `id="mainDunhuangControls"`)
-	if celadonStart < 0 || dunhuangStart <= celadonStart {
-		t.Fatal("main celadon and dunhuang controls are not ordered")
+	if celadonStart < 0 {
+		t.Fatal("main celadon controls missing")
 	}
-	celadonPage := page[celadonStart:dunhuangStart]
+	celadonPage := page[celadonStart:]
 	if directions := len(regexp.MustCompile(`<option value="(?:north|northeast|east|southeast|south|southwest|west|northwest)"`).FindAllString(celadonPage, -1)); directions != 8 {
 		t.Errorf("main celadon wind selector should expose 8 directions, got %d", directions)
 	}
@@ -234,7 +269,7 @@ func TestMainCeladonRainUsesSharedWebGL2AmbientMode(t *testing.T) {
 		}
 	}
 
-	stylesContent, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "main.css"))
+	stylesContent, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "themes", "atlas-celadon.css"))
 	if err != nil {
 		t.Fatalf("read main styles: %v", err)
 	}
@@ -300,15 +335,11 @@ func TestMainDunhuangUsesSharedWebGL2AmbientMode(t *testing.T) {
 		}
 	}
 
-	mainContent, err := os.ReadFile(filepath.Join("..", "..", "templates", "main.template"))
-	if err != nil {
-		t.Fatalf("read main template: %v", err)
-	}
+	mainPage := readMainThemeTemplateForTest(t, "main_dunhuang.template")
 	labContent, err := os.ReadFile(filepath.Join("..", "..", "templates", "dunhuang_motion_lab.template"))
 	if err != nil {
 		t.Fatalf("read dunhuang lab template: %v", err)
 	}
-	mainPage := string(mainContent)
 	labPage := string(labContent)
 	inputPattern := regexp.MustCompile(`<input[^>]*data-dunhuang-setting="([^"]+)"[^>]*min="([^"]+)"[^>]*max="([^"]+)"[^>]*value="([^"]+)"[^>]*step="([^"]+)"`)
 	parseInputs := func(content string) map[string]string {
@@ -346,7 +377,7 @@ func TestMainDunhuangUsesSharedWebGL2AmbientMode(t *testing.T) {
 		t.Errorf("main dunhuang controls should expose 2 effect toggles, got %d", toggles)
 	}
 
-	stylesContent, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "main.css"))
+	stylesContent, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "themes", "atlas-dunhuang.css"))
 	if err != nil {
 		t.Fatalf("read main styles: %v", err)
 	}

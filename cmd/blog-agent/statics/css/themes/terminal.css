@@ -1,0 +1,78 @@
+:root[data-theme="terminal"] {
+    --ui-canvas: #14100c;
+    --ui-surface: #211a14;
+    --ui-surface-raised: #30271e;
+    --ui-text: #f3e7d1;
+    --ui-text-soft: #c9bba6;
+    --ui-text-muted: #9f907d;
+    --ui-line: #eadfcd;
+    --ui-line-soft: #554a3e;
+    --ui-cream: #fff1d6;
+    --ui-amber: #e1a82f;
+    --ui-amber-soft: #5b431d;
+    --ui-coral: #f15a29;
+    --ui-coral-soft: #55271b;
+    --ui-sky: #62acd0;
+    --ui-sky-soft: #203d4b;
+    --ui-rose: #d37aa2;
+    --ui-rose-soft: #4b293a;
+    --ui-success: #75b596;
+    --ui-warning: #e2ad4e;
+    --ui-danger: #f07868;
+    --ui-shadow: #050403;
+    --ui-shadow-soft: rgba(0, 0, 0, .34);
+    --ui-dot: rgba(243, 231, 209, .08);
+    --ui-font-display: "Arial Rounded MT Bold", "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ui-font-body: Georgia, "Noto Serif SC", "Songti SC", serif;
+    --ui-font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --primary-color-rgb: 48, 39, 30;
+    --coral-dark: #ff7549;
+    --clay-dark: #ff7549;
+    --accent-hover: #ff7549;
+    --goal-accent-hover: #ff7549;
+    --green-soft: #203a30;
+}
+
+html[data-theme="terminal"] { color-scheme: dark; }
+
+html[data-theme="terminal"] body::before {
+    background-image: radial-gradient(circle, var(--ui-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .42), transparent 72%);
+}
+
+html[data-theme="terminal"] body :where(
+    input:not([type="color"]):not([type="range"]), textarea, select
+) {
+    border-color: var(--ui-line-soft) !important;
+    background-color: var(--ui-surface) !important;
+    color: var(--ui-text) !important;
+}
+
+html[data-theme="terminal"] body :where(
+    button:not(.ui-theme-picker__trigger):not(.ui-theme-picker__option):not(.active):not([aria-selected="true"]),
+    .btn:not(.active), .image-picker
+) {
+    border-color: var(--ui-line-soft) !important;
+    background-color: var(--ui-surface-raised) !important;
+    color: var(--ui-text) !important;
+}
+
+html[data-theme="terminal"] body :where(
+    .card, .panel, .modal-content, .more-panel, .recent-card, .quick-item,
+    .goal-card, .goal-summary-card, .task-item, .reading-card, .book-card,
+    .tool-card, .product-card, .exercise-card, .clipboard-card, .stat-card,
+    .metric-card, .query-form, .result-card, .settings-section, .info-section,
+    .password-container, .error-container, .login-container, .config-notice,
+    .clipboard-composer, .insight-card, .progress-card, .notes-section,
+    .editor-panel, .preview-panel, .markdown-card, .comment-card,
+    .comment-form-container, .answer-block, .book-detail-container,
+    .progress-section, .info-item
+) {
+    border-color: var(--ui-line);
+    box-shadow: 4px 4px 0 var(--ui-shadow);
+}
+
+:root[data-theme="terminal"] .quick-item,
+:root[data-theme="terminal"] .recent-card,
+:root[data-theme="terminal"] .daily-quote { box-shadow: 5px 6px 0 var(--ui-shadow); }

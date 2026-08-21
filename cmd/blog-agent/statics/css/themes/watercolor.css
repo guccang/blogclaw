@@ -1,0 +1,102 @@
+:root[data-theme="watercolor"] {
+    --ui-canvas: #fbf7ec;
+    --ui-surface: #fffdf6;
+    --ui-surface-raised: #f1e7cd;
+    --ui-text: #3b3028;
+    --ui-text-soft: #6f5c4c;
+    --ui-text-muted: #8b7867;
+    --ui-line: #3b3028;
+    --ui-line-soft: rgba(59, 48, 40, .28);
+    --ui-cream: #fffdf6;
+    --ui-amber: #d79a2b;
+    --ui-amber-soft: #f3ddb0;
+    --ui-coral: #dc5a3c;
+    --ui-coral-soft: #f3c7b7;
+    --ui-sky: #4056b5;
+    --ui-sky-soft: #bfd8e8;
+    --ui-rose: #c8738f;
+    --ui-rose-soft: #eed3dc;
+    --ui-success: #688960;
+    --ui-warning: #b97d21;
+    --ui-danger: #bd4938;
+    --ui-shadow: #695749;
+    --ui-shadow-soft: rgba(76, 57, 42, .13);
+    --ui-dot: rgba(64, 86, 181, .08);
+    --ui-font-display: "Segoe Print", "STKaiti", "KaiTi", "Microsoft YaHei", cursive;
+    --ui-font-body: Georgia, "Noto Serif SC", "Songti SC", serif;
+    --ui-font-sans: Georgia, "Noto Serif SC", "Songti SC", serif;
+    --ui-font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+    --ui-radius: 13px;
+    --ui-radius-sm: 8px;
+    --coral-dark: #b8452f;
+    --clay-dark: #b8452f;
+    --accent-hover: #d94a20;
+    --goal-accent-hover: #d94a20;
+    --green-soft: #d3e9dc;
+    --primary-color-rgb: 241, 231, 205;
+}
+
+html[data-theme="watercolor"] body::before {
+    opacity: .68;
+    background-image:
+        radial-gradient(ellipse at 12% 18%, rgba(220, 90, 60, .09), transparent 29%),
+        radial-gradient(ellipse at 88% 12%, rgba(64, 86, 181, .09), transparent 31%),
+        radial-gradient(ellipse at 74% 84%, rgba(215, 154, 43, .08), transparent 28%),
+        repeating-linear-gradient(88deg, rgba(59, 48, 40, .018) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(2deg, rgba(59, 48, 40, .014) 0 1px, transparent 1px 7px);
+    mix-blend-mode: multiply;
+}
+
+html[data-theme="watercolor"] :where(h1, h2, h3) {
+    letter-spacing: .025em;
+    text-wrap: balance;
+}
+
+html[data-theme="watercolor"] body :where(
+    .card, .panel, .modal-content, .more-panel, .recent-card, .quick-item,
+    .goal-card, .goal-summary-card, .task-item, .reading-card, .book-card,
+    .tool-card, .product-card, .exercise-card, .clipboard-card, .stat-card,
+    .metric-card, .query-form, .result-card, .settings-section, .info-section
+) {
+    border-color: rgba(59, 48, 40, .32);
+    border-radius: 18px 13px 20px 14px;
+    box-shadow: 0 10px 24px var(--ui-shadow-soft);
+}
+
+html[data-theme="watercolor"] body :where(button, .btn, [role="button"]) {
+    border-radius: 999px;
+}
+
+html[data-theme="watercolor"] body :where(input, textarea, select) {
+    border-color: rgba(59, 48, 40, .34);
+    border-radius: 14px 10px 16px 11px;
+    box-shadow: inset 0 -2px 0 rgba(64, 86, 181, .06);
+}
+
+html[data-theme="watercolor"] body :where(
+    .password-container, .error-container, .login-container, .config-notice,
+    .clipboard-composer, .insight-card, .progress-card, .notes-section,
+    .editor-panel, .preview-panel, .markdown-card, .comment-card,
+    .comment-form-container, .answer-block, .book-detail-container,
+    .progress-section, .info-item
+) {
+    border-color: rgba(59, 48, 40, .3);
+    border-radius: 19px 13px 22px 15px;
+    box-shadow: 0 10px 24px var(--ui-shadow-soft);
+}
+
+html[data-theme="watercolor"] .ui-theme-picker__trigger,
+html[data-theme="watercolor"] .ui-theme-picker__panel {
+    border-width: 1px;
+    border-radius: 19px 13px 22px 15px;
+    box-shadow: 0 8px 20px rgba(76, 57, 42, .16);
+}
+
+:root[data-theme="watercolor"] .quick-item:nth-child(3n + 1) { background: color-mix(in srgb, var(--ui-amber-soft) 34%, var(--ui-surface)); }
+:root[data-theme="watercolor"] .quick-item:nth-child(3n + 2) { background: color-mix(in srgb, var(--ui-coral-soft) 30%, var(--ui-surface)); }
+:root[data-theme="watercolor"] .quick-item:nth-child(3n) { background: color-mix(in srgb, var(--ui-sky-soft) 31%, var(--ui-surface)); }
+:root[data-theme="watercolor"] .quick-item.primary { color: var(--ui-text); }
+:root[data-theme="watercolor"] .quick-item.primary > span { color: var(--ui-coral); }
+:root[data-theme="watercolor"] .quick-item.primary small { color: var(--ui-text-muted); }
+:root[data-theme="watercolor"] .recent-card,
+:root[data-theme="watercolor"] .daily-quote { box-shadow: 0 12px 28px var(--ui-shadow-soft); }

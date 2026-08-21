@@ -75,11 +75,7 @@ func TestThemeRuntimeIncludesPersistenceAndAccessibility(t *testing.T) {
 }
 
 func TestThemeStylesMatchAllVisualContracts(t *testing.T) {
-	content, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "theme.css"))
-	if err != nil {
-		t.Fatalf("读取主题样式失败: %v", err)
-	}
-	styles := strings.ToLower(string(content))
+	styles := strings.ToLower(readThemeFile(t, "theme.css") + readThemeStyles(t))
 	for _, expected := range []string{
 		`@import url("/css/visual_language.css?v=1")`,
 		`@import url("/css/visual_symbols.css?v=1")`,
@@ -100,7 +96,6 @@ func TestThemeStylesMatchAllVisualContracts(t *testing.T) {
 		`#dc5a3c`,
 		`#d79a2b`,
 		`#bfd8e8`,
-		`/images/theme/watercolor-studio.png`,
 	} {
 		if !strings.Contains(styles, expected) {
 			t.Errorf("主题样式缺少设计契约 %q", expected)

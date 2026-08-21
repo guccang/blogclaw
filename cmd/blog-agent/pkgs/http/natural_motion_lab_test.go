@@ -32,7 +32,7 @@ func TestNaturalMotionLabOwnsCeladonRainSample(t *testing.T) {
 		`id="breathingToggle"`, `id="breathStrengthControl"`, `id="breathPeriodControl"`,
 		`id="tyndallToggle"`, `id="tyndallStrengthControl"`, `id="mediumDensityControl"`,
 		`id="impactButton"`, `id="pauseButton"`, `id="resetButton"`,
-		`/js/theme.js?v=7`, `/css/theme.css?v=7`,
+		`/js/theme.js?v=9`, `/css/theme.css?v=10`,
 		`/css/celadon_rain_lab.css?v=6`, `/js/celadon_rain_lab.js?v=10`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="lightAngle"`,
 		`data-celadon-setting="lightRange"`, `data-celadon-setting="mediumDensity"`,
