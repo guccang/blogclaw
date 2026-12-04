@@ -7,11 +7,13 @@
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/query_page.css?v=unified-2">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body>
     <header class="query-header site-shell site-hanging-nav">
         <a class="query-brand" href="/main"><span>G</span><strong>问 PI</strong></a>
-        <nav><a href="/link">BLOG</a><a class="query-account" href="/account">{{.USER_AVATAR}}</a></nav>
+        <nav><a href="/link">博客</a><a class="query-account" href="/account">{{.USER_AVATAR}}</a></nav>
     </header>
     <main id="askPage" class="query-shell site-shell" data-query="{{.QUERY}}" data-account="{{.USER_ACCOUNT}}">
         <section class="site-page-hero" aria-labelledby="askPageTitle">

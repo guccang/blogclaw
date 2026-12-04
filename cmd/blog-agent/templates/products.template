@@ -7,6 +7,8 @@
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/products.css?v=unified-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body>
     <header class="product-header site-shell site-hanging-nav">
@@ -96,10 +98,12 @@
             <div id="productEditor" class="product-editor" role="tabpanel" aria-labelledby="editModeButton" hidden>
               <div class="form-grid">
                 <label class="field span-2"><span>产品名称 *</span><input name="name" maxlength="120" required placeholder="例如：Figma"></label>
-                <label class="field"><span>产品类型</span><input name="product_type" maxlength="40" list="productTypes" placeholder="软件"></label>
                 <label class="field"><span>来源链接</span><input name="source_url" type="url" maxlength="1000" placeholder="https://"></label>
-                <label class="field span-2"><span>封面图片链接</span><input name="cover_url" type="url" maxlength="1000" placeholder="https://"></label>
                 <label class="field span-2"><span>一句话介绍</span><textarea name="summary" rows="2" maxlength="600" placeholder="它是什么，以及最值得关注的地方"></textarea></label>
+                <details class="span-2"><summary>详细分析（可选）</summary><div class="product-form-grid">
+                <label class="field"><span>产品类型</span><input name="product_type" maxlength="40" list="productTypes" placeholder="软件"></label>
+                <label class="field span-2"><span>封面图片链接</span><input name="cover_url" type="url" maxlength="1000" placeholder="https://"></label>
+                <label class="field span-2"><span>机制标签</span><input name="tags" placeholder="多人协作、游戏化、创作、订阅"><small>使用逗号分隔，最多 12 个</small></label>
                 <label class="field span-2"><span>产品定位</span><textarea name="positioning" rows="3" maxlength="800" placeholder="它在什么市场中，以什么差异化价值服务谁"></textarea></label>
                 <label class="field"><span>目标用户</span><textarea name="target_users" rows="3" maxlength="800" placeholder="谁在什么场景下使用它"></textarea></label>
                 <label class="field"><span>解决的问题</span><textarea name="problem" rows="3" maxlength="1000" placeholder="用户为什么需要它"></textarea></label>
@@ -116,7 +120,7 @@
                 <label class="field span-2"><span>竞品差异</span><textarea name="competitive_edge" rows="3" maxlength="1000" placeholder="相较于替代方案，它的关键差异是什么"></textarea></label>
                 <label class="field"><span>可迁移灵感</span><textarea name="transferable_ideas" rows="5" placeholder="每行一条可迁移的设计原则"></textarea><small>每行一条，最多 8 条</small></label>
                 <label class="field"><span>缺点与机会</span><textarea name="opportunities" rows="5" placeholder="每行一条可以改进或重做的机会"></textarea><small>每行一条，最多 8 条</small></label>
-                <label class="field span-2"><span>机制标签</span><input name="tags" placeholder="多人协作、游戏化、创作、订阅"><small>使用逗号分隔，最多 12 个</small></label>
+                </div></details>
               </div>
               <section id="researchEvidence" class="research-evidence" hidden>
                 <div class="evidence-heading"><div><p class="eyebrow">RESEARCH EVIDENCE</p><h3>研究来源与可信度</h3></div><span id="researchTime"></span></div>
@@ -138,6 +142,6 @@
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-    <script src="/js/products.js?v=3"></script>
+    <script src="/js/products.js?v=core-ux-1"></script>
 </body>
 </html>

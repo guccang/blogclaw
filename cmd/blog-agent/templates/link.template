@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BLOG - GUCCANG</title>
+    <title>博客 - GUCCANG</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/link.css?v=unified-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body class="library-page">
     <header class="library-header site-shell site-hanging-nav">
-        <a class="library-brand" href="/main"><span>G</span><strong>BLOG</strong></a>
+        <a class="library-brand" href="/main"><span>G</span><strong>博客</strong></a>
         <nav>
             <a href="/editor" class="library-write">写博客</a>
             <a href="/main">返回主页</a>
@@ -105,6 +107,6 @@
     </main>
 
     <script src="/js/utils.js"></script>
-    <script src="/js/link.js?v=library-cards-1"></script>
+    <script src="/js/link.js?v=core-ux-1"></script>
 </body>
 </html>

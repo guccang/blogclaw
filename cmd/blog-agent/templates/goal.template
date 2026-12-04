@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="/css/goal.css?v=goal-pan-1">
     <link rel="stylesheet" href="/css/goal_manage.css?v=1">
     <link rel="stylesheet" href="/css/goal_manage_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
+    <script defer src="/js/workspace_tasks.js?v=1"></script>
 </head>
 <body>
     <main class="goal-manage-shell site-shell">
@@ -23,6 +26,6 @@
         </section>
         <goal-app></goal-app>
     </main>
-    <script type="module" src="/js/goal/components/goal-app.js?v=goal-ai-overview-1"></script>
+    <script type="module" src="/js/goal/components/goal-app.js?v=core-ux-1"></script>
 </body>
 </html>

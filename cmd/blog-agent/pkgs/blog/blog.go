@@ -201,6 +201,8 @@ func AddBlogWithAccount(account string, udb *module.UploadedBlogData) int {
 	log.DebugF(log.ModuleBlog, "add blog %s", title)
 	store.blogs[title] = b
 	db.SaveBlog(account, b)
+	// 将实际保存标题返回调用方，兼容自动日期后缀。
+	udb.Title = title
 	return 0
 }
 

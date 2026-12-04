@@ -4,14 +4,18 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/goal_map.css?v=1">
     <link rel="stylesheet" href="/css/goal_map_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
+    <script defer src="/js/workspace_tasks.js?v=1"></script>
 </head>
 <body>
     <main class="goal-shell site-shell">
         <header class="goal-header site-hanging-nav"><a class="brand" href="/main"><span>G</span> GUCCANG</a><a class="manage-link" href="/goal/manage">详细管理</a></header>
         <section class="goal-hero site-page-hero"><div class="site-page-hero__copy"><p class="eyebrow site-kicker">GOAL MAP</p><h1 class="site-page-title">看清方向，然后完成下一步。</h1><p class="site-page-description">四层目标在同一张地图上；细节和复盘留在详细管理中。</p></div><div class="site-page-hero__exhibit"><span class="site-page-symbol" data-symbol="goal" aria-hidden="true"></span><div class="today-mark"><span>今天</span><strong id="todayLabel">—</strong></div></div></section>
-        <section id="goalMap" class="goal-map" aria-label="当前目标地图"></section>
-        <section class="focus-section site-paper-panel"><div><p class="eyebrow">NEXT STEP</p><h2>今天先做什么</h2></div><div id="nextTasks" class="next-tasks"></div></section>
+        <section class="site-paper-panel" data-today-tasks aria-label="今日目标"></section>
+        <details class="workspace-planning"><summary>规划 · 日 / 周 / 月 / 年目标</summary><section id="goalMap" class="goal-map" aria-label="当前目标地图"></section></details>
+        <a class="workspace-action" href="/goal/manage?view=review&level=weekly">复盘本周</a>
     </main>
-    <script src="/js/goal_map.js?v=2"></script>
+    <script src="/js/goal_map.js?v=core-ux-1"></script>
 </body>
 </html>

@@ -720,4 +720,8 @@ function loadSortPreferences() {
         // 使用默认值
         currentSort = { sortBy: 'add_time', sortOrder: 'desc' };
     }
-} 
+}
+// 从书架的添加入口进入时，直接打开书籍录入窗口。
+window.addEventListener('load', () => {
+    if (new URLSearchParams(location.search).get('add') === '1') document.getElementById('add-book-btn')?.click();
+});

@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/exercise_professional.css?v=1">
     <link rel="stylesheet" href="/css/exercise_professional_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body>
     <main class="pro-shell site-shell">

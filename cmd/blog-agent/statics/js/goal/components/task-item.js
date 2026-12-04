@@ -12,6 +12,13 @@ class TaskItem extends HTMLElement {
 
   render() {
     const t = this._task;
+    this.dataset.taskId = t?.id || '';
+    // 搜索结果定位到任务，避免用户重新翻找。
+    if (t && new URLSearchParams(location.search).get('task') === t.id && !this._focused) {
+      this._focused = true; this._expanded = true;
+      this.classList.add('workspace-linked-task');
+      requestAnimationFrame(() => this.scrollIntoView({block:'center'}));
+    }
     if (!t) return;
     const checked = t.status === 'completed' ? 'checked' : '';
     const doneClass = t.status === 'completed' ? 'task-done' : '';
@@ -31,7 +38,7 @@ class TaskItem extends HTMLElement {
           ${t.estimate_hours ? `<span class="task-estimate">⏱${t.estimate_hours}h</span>` : ''}
           <span class="task-status-label">${t.status === 'in_progress' ? '进行中' : ''}${t.status === 'cancelled' ? '已取消' : ''}</span>
           <button class="btn-icon-sm" data-action="expand">${this._expanded ? '▲' : '▼'}</button>
-          <button class="btn-icon-sm" data-action="edit">✏</button>
+          <button class="btn-icon-sm" data-action="write-progress">写进展</button><button class="btn-icon-sm" data-action="edit" aria-label="编辑任务">✏</button>
           <button class="btn-icon-sm btn-danger" data-action="delete">✕</button>
         </div>
         ${this._expanded ? this._renderExpanded() : ''}
@@ -63,6 +70,16 @@ class TaskItem extends HTMLElement {
       }
     });
 
+    this.querySelector('[data-action="write-progress"]')?.addEventListener('click', () => window.WorkspaceTasks.writeProgress(store.state.goal, this._task));
+
+    // 将同站来源地址转成可点击链接，原始备注仍以文本方式显示。
+    this.querySelectorAll('.note-content,.task-description').forEach(node => {
+      const text=node.textContent; node.replaceChildren();
+      text.split(/(https?:\/\/[^\s]+)/g).forEach(part => {
+        try {const url=new URL(part);if(url.origin===location.origin){const a=document.createElement('a');a.href=url.pathname+url.search+url.hash;a.textContent='查看关联内容';node.append(a);return;}}catch{}
+        node.append(document.createTextNode(part));
+      });
+    });
     // 子任务事件
     this.querySelectorAll('.subtask-check').forEach(cb =>
       cb.addEventListener('change', (e) => this._toggleSubtask(e))
@@ -77,6 +94,7 @@ class TaskItem extends HTMLElement {
 	const schedules = this._task.schedules || [];
     return `
       <div class="task-expanded">
+        ${this._task.description ? `<p class="task-description">${escapeHtml(this._task.description)}</p>` : ''}
 		${schedules.length ? `<div class="task-plan-strip">${schedules.map(schedule => `<span>${schedule.weekday ? WEEKDAYS[schedule.weekday - 1] : ''}${TIME_SLOTS[schedule.time_slot] || ''}</span>`).join('')}</div>` : ''}
         <div class="subtask-section">
           <div class="subtask-list">

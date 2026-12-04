@@ -1,0 +1,87 @@
+// 编辑页共享状态：快捷保存、未保存保护、准确反馈与任务进展关联。
+(() => {
+    'use strict';
+    const isNew = document.documentElement.dataset.page === 'markdown-editor';
+    const textarea = document.getElementById(isNew ? 'editor' : 'editor-inner');
+    const save = document.getElementById(isNew ? 'btn-save' : 'editor-button');
+    if (!textarea || !save) return;
+    const params = new URLSearchParams(location.search);
+    const status = document.createElement('span'); status.className='workspace-save-status'; status.setAttribute('role','status'); save.after(status);
+    const actions=document.createElement('div'); actions.className='workspace-editor-actions';
+    const returnLink=document.createElement('a'); returnLink.className='workspace-action'; returnLink.textContent='返回来源'; returnLink.href=Workspace.localURL(params.get('return')||document.referrer);
+    const view=document.createElement('a'); view.className='workspace-action'; view.textContent='查看文章'; view.hidden=true;
+    actions.append(returnLink,view); save.parentElement.after(actions);
+    // 返回刚才的列表或搜索历史项，复用其分页和滚动状态。
+    returnLink.addEventListener('click',event=>{
+        if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&document.referrer&&history.length>1&&Workspace.localURL(document.referrer)===Workspace.localURL(returnLink.href)) {event.preventDefault();history.back();}
+    });
+    let context={}, saving=false, submitted='', baseline='', linked=false;
+    // 只比较编辑字段；查询面板中的输入不会触发未保存提醒。
+    function snapshot() {
+        return JSON.stringify([textarea.value,...Array.from(document.querySelectorAll('#title,#tags,#encrypt,#encrypt-password,[name=base_auth_type],#diary_permission,#encrypt_permission')).map(el=>el.type==='radio'||el.type==='checkbox'?el.checked:el.value??el.textContent)]);
+    }
+    // 更新提示时保留正在保存状态；请求期间继续输入仍算未保存。
+    function refresh() { if(!saving)status.textContent=snapshot()===baseline?'已保存':'有未保存的修改'; }
+    baseline=snapshot(); status.textContent=isNew?'尚未保存':'已保存';
+    const draft=params.get('draft');
+    if(isNew && draft) {
+        try {
+            const raw=sessionStorage.getItem('workspace-compose:'+draft); sessionStorage.removeItem('workspace-compose:'+draft);
+            const data=raw?JSON.parse(raw):null;
+            if(data && Date.now()-data.created<30*60*1000) {
+                document.getElementById('title').value=data.title||''; textarea.value=data.content||''; context=data.context||{};
+                returnLink.href=Workspace.localURL(context.returnTo||returnLink.href); textarea.dispatchEvent(new Event('input',{bubbles:true})); refresh();
+            }
+        } catch { status.textContent='草稿暂存不可用，请重新从来源打开。'; }
+    }
+    document.addEventListener('input',refresh); document.addEventListener('change',refresh);
+    window.addEventListener('beforeunload',event=>{if(snapshot()!==baseline||saving){event.preventDefault();event.returnValue='';}});
+    document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if(!saving)save.click();}});
+    // 提交时锁定按钮并记录准确快照，不把提交之后的输入标记成已保存。
+    function begin() { if(saving)return false; saving=true; submitted=snapshot(); save.disabled=true; status.textContent='正在保存…'; return true; }
+    // 保存失败时恢复按钮并保留编辑内容。
+    function fail() { saving=false;save.disabled=false;status.textContent='保存失败，内容已保留，请重试。'; }
+    // 博客保存成功与任务关联分别反馈，关联失败可单独重试。
+    async function linkProgress(url) {
+        if(!context.task||linked)return;
+        try {
+            await Workspace.request('/api/goal/task/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:context.level,period:context.period,task_id:context.task,content:'进展博客：'+location.origin+url})});
+            linked=true; status.textContent=snapshot()===baseline?'博客已保存，已关联任务':'进展已关联，仍有未保存修改';
+            actions.querySelector('[data-retry-link]')?.remove();
+        } catch {
+            status.textContent='博客已保存，任务关联失败。';
+            if(!actions.querySelector('[data-retry-link]')) {const retry=document.createElement('button');retry.type='button';retry.className='workspace-action';retry.dataset.retryLink='';retry.textContent='重试关联任务';retry.onclick=()=>linkProgress(url);actions.append(retry);}
+        }
+    }
+    // 使用服务端实际标题更新保存基线和查看地址。
+    function success(savedTitle, requestedTitle) {
+        if(isNew && savedTitle) {
+            const data=JSON.parse(submitted); data[1]=savedTitle; submitted=JSON.stringify(data);
+            const field=document.getElementById('title'); if(field.value.trim()===requestedTitle)field.value=savedTitle;
+        }
+        saving=false;save.disabled=false;baseline=submitted;refresh();
+        const title=document.getElementById('title'); const url='/get?blogname='+encodeURIComponent(isNew?(savedTitle||title.value.trim()):title.textContent.trim());
+        view.href=url;view.hidden=false;linkProgress(url);
+    }
+    window.WorkspaceEditor={begin,fail,success,refresh};
+    // 编辑深链直接进入正文，移动端默认单栏。
+    if(!isNew && params.get('edit')==='1') {
+        if(innerWidth<=768) { if(typeof onEditor==='function')onEditor(); }
+        else document.querySelector('[data-view="editor-only"]')?.click();
+        textarea.focus();
+    }
+    if(!isNew) {
+        const edit=document.createElement('button');edit.type='button';edit.className='workspace-action';edit.textContent='编辑正文';edit.onclick=()=>{if(innerWidth<=768){if(!document.querySelector('.editor-container')?.classList.contains('edit-mode'))onEditor();}else document.querySelector('[data-view="editor-only"]')?.click();textarea.focus();};actions.prepend(edit);
+    }
+    if(isNew) {
+        let preference='';try{preference=localStorage.getItem('workspaceEditorView')||'';}catch{}
+        if(!draft&&!document.getElementById('title').value)document.getElementById('title').focus();
+        const mode=['editor-only','split','preview-only'].includes(preference)?preference:innerWidth<=768?'editor-only':'split';
+        document.querySelector(`[data-view="${mode}"]`)?.click();
+        document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{try{localStorage.setItem('workspaceEditorView',button.dataset.view);}catch{}}));
+        const summary=document.querySelector('.access-panel summary small');
+        // 折叠状态直接显示实际权限，减少展开确认。
+        function permissions() {if(summary)summary.textContent=[document.querySelector('[name=base_auth_type]:checked')?.value==='public'?'公开':'私有',document.getElementById('diary_permission').checked?'日记验证':'',document.getElementById('encrypt_permission').checked?'加密':''].filter(Boolean).join(' · ');}
+        document.querySelector('.access-panel')?.addEventListener('change',permissions);permissions();
+    }
+})();

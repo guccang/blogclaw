@@ -94,8 +94,10 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 	quickIndex := strings.Index(page, `class="quick-section site-section"`)
 	queryIndex := strings.Index(page, `class="query-hero site-page-hero"`)
 	continueIndex := strings.Index(page, `class="continue-section site-section"`)
-	if quickIndex < 0 || queryIndex < 0 || continueIndex < 0 || !(queryIndex < quickIndex && quickIndex < continueIndex) {
-		t.Fatalf("main sections are not ordered page portal, quick start, continue reading")
+	// 首页按搜索、今日任务、最近博客、辅助入口排序。
+	todayIndex := strings.Index(page, `data-today-tasks`)
+	if quickIndex < 0 || queryIndex < 0 || continueIndex < 0 || todayIndex < 0 || !(queryIndex < todayIndex && todayIndex < continueIndex && continueIndex < quickIndex) {
+		t.Fatalf("首页应按搜索、今日任务、最近博客、辅助入口排列")
 	}
 }
 

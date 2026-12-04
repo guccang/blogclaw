@@ -18,6 +18,18 @@
         { key: 'system', label: '系统' }
     ];
     var counts = {};
+    var restore = history.state?.workspaceLibrary;
+    // 返回列表时恢复筛选和分页；只记录位置，不缓存正文。
+    function remember() { history.replaceState({...history.state,workspaceLibrary:{filter:activeFilter,count:cards.length,query:document.getElementById('search')?.value||'',y:scrollY}},''); }
+    window.addEventListener('pagehide',remember);
+    // 列表直接进入文章编辑，保留来源地址。
+    function addActions(card) {
+        const source=card.querySelector('.blog-card-link'); if(!source || card.querySelector('.workspace-card-actions'))return;
+        const url=new URL(source.href,location.origin); if(url.pathname!=='/get')return;
+        const actions=document.createElement('div');actions.className='workspace-card-actions';
+        const read=document.createElement('a');read.href=source.href;read.textContent='阅读';
+        const edit=document.createElement('a');url.searchParams.set('edit','1');url.searchParams.set('return',location.pathname+location.search);edit.href=url.pathname+url.search;edit.textContent='编辑';actions.append(read,edit);card.append(actions);
+    }
 
     window.onSearch = function () {
         var input = document.getElementById('search');
@@ -162,6 +174,7 @@
         body.appendChild(preview);
         link.appendChild(body);
         card.appendChild(link);
+        addActions(card);
         return card;
     }
 
@@ -169,7 +182,7 @@
         var offset = Number(loadMore.dataset.offset || 0);
         loadMore.disabled = true;
         loadMore.textContent = '正在加载…';
-        fetch('/api/blogs/page?offset=' + offset + '&limit=20', { credentials: 'same-origin' })
+        return fetch('/api/blogs/page?offset=' + offset + '&limit=20', { credentials: 'same-origin' })
             .then(function (response) {
                 if (!response.ok) throw new Error('load failed');
                 return response.json();
@@ -215,7 +228,17 @@
         });
     });
 
+    cards.forEach(addActions);
     recount();
     buildFilters();
+    // 重新取回离开前加载的页数后再恢复滚动位置。
+    async function restoreList() {
+        if(!restore)return;
+        if(searchInput)searchInput.value=restore.query||'';
+        applyFilter(categories.some(item=>item.key===restore.filter)?restore.filter:'all');
+        while(loadMore && cards.length<restore.count && !document.getElementById('loadMoreWrap').hidden) { const before=cards.length;await loadNextPage();if(cards.length===before)break; }
+        requestAnimationFrame(()=>scrollTo(0,restore.y||0));
+    }
+    restoreList();
     if (localStorage.getItem('blogViewPreference') === 'list') window.toggleView();
 })();

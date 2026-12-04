@@ -347,6 +347,11 @@
         }
     }
 
+    // 将产品卡中的分析整理为博客，原产品卡保持不变。
+    const writeProduct=document.createElement('button');writeProduct.type='button';writeProduct.className='secondary-button';writeProduct.textContent='整理成博客';
+    writeProduct.onclick=()=>{const product=formProduct();if(!product.name){elements.formStatus.textContent='请先填写产品名称';return;}Workspace.compose(product.name+' · 产品分析',[product.summary,product.source_url,product.core_mechanism,product.transferable_ideas.join('\n')].filter(Boolean).join('\n\n'),{returnTo:'/products'});};
+    elements.saveButton.before(writeProduct);
+
     function openDialog(product = null, aiDraft = false) {
         state.editingID = product && product.id ? product.id : '';
         fillForm(product || {});

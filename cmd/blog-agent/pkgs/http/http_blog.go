@@ -130,6 +130,8 @@ func HandleSave(w h.ResponseWriter, r *h.Request) {
 			hookType = blog.HookDiaryWritten
 		}
 		emitUsageHook(r, account, hookType, "blog_editor", "blog", title, title, "", nil, map[string]any{"status": "success"})
+		// 用响应头返回实际标题，保留原文本响应以兼容既有客户端。
+		w.Header().Set("X-Blog-Title", url.QueryEscape(ubd.Title))
 		w.Write([]byte(fmt.Sprintf("save successfully! ret=%d", ret)))
 	} else {
 		h.Error(w, "save failed! has same title blog", h.StatusBadRequest)

@@ -463,10 +463,12 @@ function submitContent() {
 	const xhr = new XMLHttpRequest();
 	xhr.onreadystatechange = function() {
 		if (xhr.readyState == 4) {
-			if (xhr.status == 200) {
+			if (xhr.status == 200 && new URL(xhr.responseURL, location.origin).pathname === '/modify') {
+                window.WorkspaceEditor?.success();
 				showToast(`修改保存成功！权限：${permissionSummary}`, 'success');
 			} else {
-				showToast('保存失败: ' + xhr.responseText, 'error');
+				window.WorkspaceEditor?.fail();
+                showToast('保存失败，请重试', 'error');
 			}
 		}
 	};
@@ -502,7 +504,11 @@ function submitContent() {
 		encrypt: encryptFlag
 	});
 	
-	xhr.open('POST', '/modify', true);
+	// 锁定本次保存快照，失败时保留所有编辑内容。
+    if (window.WorkspaceEditor && !window.WorkspaceEditor.begin()) return;
+    xhr.timeout = 30000;
+    xhr.ontimeout = xhr.onerror = () => window.WorkspaceEditor?.fail();
+    xhr.open('POST', '/modify', true);
 	xhr.send(formData);
 }
 

@@ -7,12 +7,15 @@
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=11">
     <link rel="stylesheet" href="/css/main.css?v=themes-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
+    <script defer src="/js/workspace_tasks.js?v=1"></script>
 </head>
 <body>
     <header class="main-header site-shell site-hanging-nav">
         <a class="brand" href="/main" aria-label="GUCCANG 主页"><span>G</span><strong>GUCCANG</strong></a>
         <nav class="main-nav" aria-label="主页导航">
-            <a href="/link">BLOG</a>
+            <a href="/link">博客</a>
             <div class="more-menu">
                 <button id="moreMenuButton" type="button" aria-expanded="false" aria-controls="moreMenu">更多</button>
                 <div id="moreMenu" class="more-panel" hidden>
@@ -35,15 +38,15 @@
                 <h1 id="mainTitle" class="site-page-title">今天想继续什么？</h1>
                 <p class="site-page-description">从一条搜索、一篇记录或一个正在推进的目标开始，让知识沿着今天继续生长。</p>
                 <form id="workspaceQueryForm" class="query-form site-paper-panel">
-                    <label class="sr-only" for="workspaceQuery">搜索博客或向 PI 提问</label>
+                    <label class="sr-only" for="workspaceQuery">搜索博客、目标和任务</label>
                     <input id="workspaceQuery" type="search" maxlength="120" autocomplete="off"
-                           placeholder="搜索博客，或输入一个想问 PI 的问题">
+                           placeholder="搜索博客、目标和任务">
                     <div class="query-actions">
-                        <button class="search-button site-ticket" type="submit">搜索博客</button>
+                        <button class="search-button site-ticket" type="submit">搜索</button>
                         <button class="pi-button site-ticket" id="askPIButton" type="button">问 PI</button>
                     </div>
                 </form>
-                <p id="queryHint" class="query-hint" aria-live="polite">按 Enter 默认搜索本地博客。</p>
+                <p id="queryHint" class="query-hint" aria-live="polite">按 Enter 搜索，Ctrl / ⌘ K 随时查找。</p>
             </div>
             <div class="site-page-hero__exhibit" aria-hidden="true">
                 <span class="site-page-symbol" data-symbol="portal" data-symbol-motion="portal"></span>
@@ -52,21 +55,10 @@
             {{template "main_dunhuang_controls" .}}
         </section>
 
-        <section class="quick-section site-section" aria-labelledby="quickTitle">
-            <div class="section-heading site-section-heading"><div><p class="site-kicker">SHORTCUT TICKETS</p><h2 id="quickTitle">快速开始</h2></div><p>选择一张行动签，直接进入今天要处理的事情。</p></div>
-            <div class="quick-grid">
-                <a class="quick-item primary" href="/editor"><span>＋</span><strong>写博客</strong><small>记录现在的想法</small></a>
-                <a class="quick-item" href="/goal"><span>⚑</span><strong>目标</strong><small>查看下一步</small></a>
-                <a class="quick-item" href="/exercise"><span>↗</span><strong>锻炼</strong><small>记录一次运动</small></a>
-                <a class="quick-item" href="/reading"><span>▤</span><strong>读书</strong><small>继续阅读计划</small></a>
-                <a class="quick-item" href="/products"><span>✦</span><strong>产品库</strong><small>拆解并积累灵感</small></a>
-                <a class="quick-item" href="/clipboard"><span>⌘</span><strong>内贴板</strong><small>跨设备传递内容</small></a>
-            </div>
-        </section>
-
+        <section data-today-tasks aria-label="今日目标"></section>
         <section class="continue-section site-section" aria-labelledby="continueTitle">
             <div class="section-heading site-section-heading">
-                <div><p class="site-kicker">RECENT ARCHIVE</p><h2 id="continueTitle">继续阅读</h2></div>
+                <div><p class="site-kicker">RECENT ARCHIVE</p><h2 id="continueTitle">最近博客</h2></div>
                 <a href="/link">查看全部</a>
             </div>
             {{if .RECENT_LINKS}}
@@ -88,9 +80,21 @@
             <div class="recent-empty site-empty-state">
                 <span class="site-symbol" data-symbol="empty" aria-hidden="true"></span>
                 <p>还没有阅读记录。</p>
-                <a href="/link">去 BLOG 看看</a>
+                <a href="/link">查看博客</a>
             </div>
             {{end}}
+        </section>
+
+        <section class="quick-section site-section" aria-labelledby="quickTitle">
+            <div class="section-heading site-section-heading"><div><p class="site-kicker">SHORTCUT TICKETS</p><h2 id="quickTitle">快速开始</h2></div><p>选择一张行动签，直接进入今天要处理的事情。</p></div>
+            <div class="quick-grid">
+                <a class="quick-item primary" href="/editor"><span>＋</span><strong>写博客</strong><small>记录现在的想法</small></a>
+                <a class="quick-item" href="/goal"><span>⚑</span><strong>目标</strong><small>查看下一步</small></a>
+                <a class="quick-item" href="/exercise"><span>↗</span><strong>锻炼</strong><small>记录一次运动</small></a>
+                <a class="quick-item" href="/reading"><span>▤</span><strong>读书</strong><small>继续阅读计划</small></a>
+                <a class="quick-item" href="/products"><span>✦</span><strong>产品库</strong><small>拆解并积累灵感</small></a>
+                <a class="quick-item" href="/clipboard"><span>⌘</span><strong>内贴板</strong><small>跨设备传递内容</small></a>
+            </div>
         </section>
 
     </main>

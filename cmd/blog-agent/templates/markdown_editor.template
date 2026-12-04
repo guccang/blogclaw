@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="/css/markdown_editor.css?v=workspace-1">
     <link rel="stylesheet" href="/css/editor_workspace.css?v=1">
     <link rel="stylesheet" href="/css/editor_workspace_unified.css?v=theme-safe-area-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
+    <script defer src="/js/workspace_tasks.js?v=1"></script>
+    <script defer src="/js/workspace_editor.js?v=1"></script>
 </head>
 <body class="workspace-page">
     <main class="writing-shell site-shell">
@@ -83,7 +87,7 @@
     <script src="/js/marked/marked.min.js"></script>
     <script src="/js/editor.js"></script>
     <script src="/js/permissions.js"></script>
-    <script src="/js/markdown_editor.js?v=workspace-1"></script>
+    <script src="/js/markdown_editor.js?v=core-ux-1"></script>
     <script src="/js/image_upload.js?v=2"></script>
 </body>
 </html>

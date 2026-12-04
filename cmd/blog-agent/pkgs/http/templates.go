@@ -437,8 +437,9 @@ func PageEditor(w h.ResponseWriter, init_title string, init_content string) {
 		return
 	}
 
-	title := "input title"
-	content := "# input content"
+	// 新建时保留空白输入，直接使用页面占位提示。
+	title := ""
+	content := ""
 
 	if len(init_title) > 0 {
 		title = init_title

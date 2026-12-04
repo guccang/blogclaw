@@ -66,7 +66,7 @@
         if (!event.target.closest('.more-menu')) setMoreOpen(false);
     });
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !moreButton.closest('[hidden]')) {
             setMoreOpen(false);
             moreButton.focus();
         }

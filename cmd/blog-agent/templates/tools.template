@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/public.css">
     <link rel="stylesheet" href="/css/tools.css?v=unified-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body class="tools-body">
     <!-- 背景装饰 -->

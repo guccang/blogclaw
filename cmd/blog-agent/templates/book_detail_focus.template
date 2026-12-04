@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/book_detail_focus.css?v=1">
     <link rel="stylesheet" href="/css/book_detail_focus_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body data-book-id="{{.Book.ID}}" data-current-page="{{.Book.CurrentPage}}" data-total-pages="{{.Book.TotalPages}}" data-status="{{.Book.Status}}">
     <main class="book-shell site-shell">
@@ -72,6 +74,6 @@
         </details>
     </main>
     <div id="toast" class="toast" role="status"></div>
-    <script src="/js/book_detail_focus.js?v=1"></script>
+    <script src="/js/book_detail_focus.js?v=core-ux-1"></script>
 </body>
 </html>

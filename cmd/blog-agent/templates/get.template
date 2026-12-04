@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="/css/get.css?v=readonly-bottom-load-3">
     <link rel="stylesheet" href="/css/get_workspace.css?v=theme-safe-area-1">
     <link rel="stylesheet" href="/css/article_assistant.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
+    <script defer src="/js/workspace_tasks.js?v=1"></script>
+    <script defer src="/js/workspace_editor.js?v=1"></script>
+    <script defer src="/js/workspace_links.js?v=1"></script>
 </head>
 <body id="body" class="th_black">
     <!-- Sidebar -->
@@ -27,6 +32,7 @@
 			<div class="separator"></div>
             <p id="ctime">{{.CTIME}}</p>
 			<div class="separator"></div>
+            <details class="workspace-article-settings"><summary>标签与访问设置</summary>
             <label for="tags">标签</label>
 			<input id="tags" type="text" name="tags" value="{{.TAGS}}">
 			<div class="separator"></div>
@@ -84,6 +90,7 @@
 
 			</div>
 			<div class="separator"></div>
+            </details>
             <button id="share-button" class="bottom-button" onclick="onShare()">🔗 分享</button>
 			<div class="separator"></div>
             <button id="delete-button" class="bottom-button" onclick="onDelete()">删除</button>
@@ -271,7 +278,7 @@
 	<script src="/js/editor.js"></script>
 	<script src="/js/utils.js"></script>
 	<script src="/js/permissions.js"></script>
-	<script src="/js/get.js?v=public-share-account-1"></script>
+	<script src="/js/get.js?v=core-ux-1"></script>
 	<script src="/js/image_upload.js?v=2"></script>
 	<script src="/js/large_blog.js?v=readonly-bottom-load-2"></script>
 	<script src="/js/article_assistant.js?v=1"></script>

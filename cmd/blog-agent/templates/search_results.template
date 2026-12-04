@@ -3,22 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>搜索博客 - GUCCANG</title>
+    <title>搜索 - GUCCANG</title>
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/query_page.css?v=unified-1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body>
     <header class="query-header site-shell site-hanging-nav">
-        <a class="query-brand" href="/main"><span>G</span><strong>搜索博客</strong></a>
-        <nav><a href="/link">BLOG</a><a class="query-account" href="/account">{{.USER_AVATAR}}</a></nav>
+        <a class="query-brand" href="/main"><span>G</span><strong>搜索</strong></a>
+        <nav><a href="/link">博客</a><a class="query-account" href="/account">{{.USER_AVATAR}}</a></nav>
     </header>
     <main id="searchPage" class="query-shell site-shell" data-query="{{.QUERY}}">
         <section class="site-page-hero" aria-labelledby="searchPageTitle">
             <div class="site-page-hero__copy">
                 <a class="back-link" href="/main">← 返回主页</a>
                 <p class="site-kicker">ARCHIVE · RETRIEVAL</p>
-                <h1 id="searchPageTitle" class="site-page-title">搜索你的博客</h1>
+                <h1 id="searchPageTitle" class="site-page-title">搜索博客、目标和任务</h1>
                 <p class="site-page-description">从个人档案中检索标题、关键词与记忆片段。</p>
             </div>
             <div class="site-page-hero__exhibit" aria-hidden="true">
@@ -38,6 +40,6 @@
             </div>
         </section>
     </main>
-    <script src="/js/search_results.js?v=continue-1"></script>
+    <script src="/js/search_results.js?v=core-ux-1"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 import { store } from '../store.js';
 import { api } from '../api.js?v=goal-ai-task-fill-2';
 import { escapeHtml } from '../utils.js';
-import './task-item.js?v=goal-importance-time-1';
+import './task-item.js?v=core-ux-1';
 
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const TIME_SLOTS = { morning: '上午', afternoon: '下午' };

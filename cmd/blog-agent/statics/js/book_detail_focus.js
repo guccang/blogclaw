@@ -28,6 +28,10 @@
     function escapeHTML(value) { const item = document.createElement('span'); item.textContent = value || ''; return item.innerHTML; }
     async function loadNotes() { try { const notes = await request(`/api/books/notes?book_id=${encodeURIComponent(bookID)}`); document.getElementById('notesList').innerHTML = notes.length ? notes.map((note) => `<article class="note"><p>${escapeHTML(note.content)}</p><small>${escapeHTML(note.chapter || '阅读笔记')} · 第 ${note.page || 0} 页</small></article>`).join('') : '<p class="muted">还没有笔记。读到有感触的地方就记一句。</p>'; } catch { document.getElementById('notesList').innerHTML = '<p class="muted">笔记暂时无法加载。</p>'; } }
     document.getElementById('noteForm').addEventListener('submit', async (event) => { event.preventDefault(); const chapter = document.getElementById('noteChapter'); const content = document.getElementById('noteContent'); try { await request(`/api/books/notes?book_id=${encodeURIComponent(bookID)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ chapter:chapter.value, page:current, content:content.value }) }); chapter.value = ''; content.value = ''; message('笔记已保存'); loadNotes(); } catch (error) { message(`保存失败：${error.message}`); } });
+    // 将已保存的笔记整理为博客草稿，保留书籍来源。
+    const write=document.createElement('button'); write.type='button'; write.className='workspace-action'; write.textContent='笔记整理成博客';
+    write.onclick=async()=>{write.disabled=true;try{const notes=await request(`/api/books/notes?book_id=${encodeURIComponent(bookID)}`);const title=document.querySelector('.book-intro h1').textContent;Workspace.compose(title+' · 阅读笔记',notes.map(note=>`## ${note.chapter||'随手记'}\n\n${note.content}`).join('\n\n')+`\n\n来源：${location.href}`,{returnTo:location.pathname});}catch{message('笔记加载失败，请重试');}finally{write.disabled=false;}};
+    document.querySelector('.notes-section .board-title').append(write);
     renderProgress();
     loadNotes();
 })();

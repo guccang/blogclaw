@@ -299,6 +299,7 @@ func Init() int {
 	h.HandleFunc("/api/goal/task/update", requireAPIAuth(goalpkg.HandleUpdateGoalTask))
 	h.HandleFunc("/api/goal/task/delete", requireAPIAuth(goalpkg.HandleDeleteGoalTask))
 	h.HandleFunc("/api/goal/delete", requireAPIAuth(goalpkg.HandleDeleteGoal))
+	h.HandleFunc("/api/goals/search", requireAPIAuth(goalpkg.HandleSearchGoals))
 	h.HandleFunc("/api/goals/current", requireAPIAuth(goalpkg.HandleGetCurrentGoals))
 	h.HandleFunc("/api/goals", requireAPIAuth(goalpkg.HandleListGoals))
 	h.HandleFunc("/api/goals/graph", requireAPIAuth(goalpkg.HandleGetGoalGraph))

@@ -2,9 +2,9 @@
 import { store } from '../store.js';
 import { api } from '../api.js';
 import { currentPeriod, LEVELS, PARENT_LEVEL } from '../utils.js';
-import './goal-tabs.js';
+import './goal-tabs.js?v=core-ux-1';
 import './period-nav.js';
-import './goal-detail.js?v=goal-ai-overview-1';
+import './goal-detail.js?v=core-ux-1';
 import './goal-list.js';
 import './review-panel.js';
 import './goal-map.js?v=goal-wheel-1';

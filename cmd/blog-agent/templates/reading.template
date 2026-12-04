@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="/css/reading.css">
     <link rel="stylesheet" href="/css/reading_manage.css?v=1">
     <link rel="stylesheet" href="/css/reading_manage_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body id="body" class="th_black">
     <!-- Sidebar -->
@@ -256,6 +258,6 @@
     </a>
 
     <script src="/js/move_assistant.js"></script>
-    <script src="/js/reading.js"></script>
+    <script src="/js/reading.js?v=core-ux-1"></script>
 </body>
 </html>

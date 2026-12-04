@@ -199,6 +199,8 @@
                 completed: true,
             });
             state.items.push(item);
+            // 保存成功后提供可选的目标同步，不阻断快速记录。
+            document.dispatchEvent(new CustomEvent('workspace:recorded',{detail:{anchor:button,title:payload.name+'锻炼',note:`${state.date} 完成 ${payload.name} ${state.duration} 分钟`}}));
             renderDay();
             await loadOverview();
             if (state.custom) document.getElementById('customName').value = '';

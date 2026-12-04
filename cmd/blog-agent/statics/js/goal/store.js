@@ -3,7 +3,7 @@ const store = {
   state: {
     level: 'daily',
     period: '',
-    view: 'map',          // map | detail | list | review
+    view: 'detail',          // map | detail | list | review
     goal: null,
     goals: [],
     parentGoal: null,

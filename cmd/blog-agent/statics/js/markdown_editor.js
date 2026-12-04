@@ -1,3 +1,5 @@
+// 博客编辑与保存，提交状态由共享工作台统一显示。
+let workspaceEditorSaved = '';
 const editor = document.getElementById('editor');
 const md = document.getElementById('md');
 const editorWrapper = document.getElementById('editor-wrapper');
@@ -6,12 +8,14 @@ const wordCount = document.getElementById('word-count');
 const viewModeButtons = document.querySelectorAll('.view-mode-btn');
 let viewState = 'split';
 
+// 刷新预览和字符统计。
 function updatePreview() {
     mdRender(editor.value);
     const count = editor.value.trim() ? editor.value.trim().length : 0;
     wordCount.textContent = `${count} 字符`;
 }
 
+// 切换编辑与预览布局。
 function applyViewState() {
     const editorVisible = viewState !== 'preview-only';
     const previewVisible = viewState !== 'editor-only';
@@ -28,6 +32,7 @@ viewModeButtons.forEach((button) => button.addEventListener('click', () => {
     applyViewState();
 }));
 
+// 在选区插入 Markdown 标记。
 function insertMarkdown(before, after) {
     const start = editor.selectionStart;
     const end = editor.selectionEnd;
@@ -48,6 +53,7 @@ document.getElementById('btn-list').addEventListener('click', () => insertMarkdo
 document.getElementById('btn-quote').addEventListener('click', () => insertMarkdown('> ', ''));
 editor.addEventListener('input', updatePreview);
 
+// 显示短时操作提示。
 function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
@@ -56,6 +62,7 @@ function showToast(message, type = 'info') {
     window.setTimeout(() => toast.remove(), 3500);
 }
 
+// 校验权限后保存博客，避免重复提交。
 function submitContent() {
     const title = document.getElementById('title').value.trim();
     const tags = document.getElementById('tags').value;
@@ -71,16 +78,21 @@ function submitContent() {
     const formData = new FormData();
     formData.append('title', title);
     formData.append('content', encryptPermission && encrypt ? aesEncrypt(editor.value, encrypt) : editor.value);
-    formData.append('authtype', authTypes.join(','));
+    formData.append(workspaceEditorSaved === title ? 'auth_type' : 'authtype', authTypes.join(','));
     formData.append('tags', tags);
     formData.append('encrypt', encryptPermission && encrypt ? 'use_aes_cbc' : '');
     const request = new XMLHttpRequest();
     request.onreadystatechange = () => {
         if (request.readyState !== 4) return;
-        showToast(request.status === 200 ? '博客已保存' : `保存失败：${request.responseText}`, request.status === 200 ? 'success' : 'error');
+        const saved = request.status === 200 && ['/save','/modify'].includes(new URL(request.responseURL,location.origin).pathname);
+        if (saved) { workspaceEditorSaved = decodeURIComponent((request.getResponseHeader('X-Blog-Title') || encodeURIComponent(title)).replace(/\+/g, ' ')); window.WorkspaceEditor?.success(workspaceEditorSaved, title); } else window.WorkspaceEditor?.fail();
+        showToast(saved ? '博客已保存' : '保存失败，请检查登录状态后重试', saved ? 'success' : 'error');
     };
+    if (window.WorkspaceEditor && !window.WorkspaceEditor.begin()) return;
+    request.timeout = 30000;
+    request.ontimeout = request.onerror = () => window.WorkspaceEditor?.fail();
     showToast('正在保存…');
-    request.open('POST', '/save', true);
+    request.open('POST', workspaceEditorSaved === title ? '/modify' : '/save', true);
     request.send(formData);
 }
 

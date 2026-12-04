@@ -23,12 +23,13 @@ class GoalTabs extends HTMLElement {
       <div class="goal-tabs">
 		<div class="goal-tabs-nav">${view === 'map' ? '<span class="goal-map-mode-label">年度 → 月度 → 周度 → 今日</span>' : tabsHtml}</div>
         <div class="goal-view-toggle">
-		  <button class="view-btn ${view === 'map' ? 'active' : ''}" data-view="map">全景</button>
-          <button class="view-btn ${view === 'detail' ? 'active' : ''}" data-view="detail">详情</button>
-          <button class="view-btn ${view === 'list' ? 'active' : ''}" data-view="list">列表</button>
-          <button class="view-btn ${view === 'review' ? 'active' : ''}" data-view="review">回顾</button>
+		  <button class="view-btn ${['map','list'].includes(view) ? 'active' : ''}" data-view="map">规划</button>
+          <button class="view-btn ${view === 'detail' ? 'active' : ''}" data-view="detail">执行</button>
+
+          <button class="view-btn ${view === 'review' ? 'active' : ''}" data-view="review">复盘</button>
         </div>
       </div>
+      ${['map','list'].includes(view) ? `<div class="goal-view-toggle" aria-label="规划显示方式"><button class="view-btn ${view==='map'?'active':''}" data-view="map">目标地图</button><button class="view-btn ${view==='list'?'active':''}" data-view="list">目标列表</button></div>` : ''}
     `;
 
     this.querySelectorAll('.goal-tab').forEach(btn =>

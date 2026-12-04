@@ -185,7 +185,10 @@
     copy.className = 'copy-item';
     copy.textContent = item.images?.length ? '复制文字和图片' : '复制文字';
     copy.addEventListener('click', () => copyItem(item));
-    actions.append(remove, copy);
+    // 生成博客草稿，图片引用原媒体地址。
+    const write = document.createElement('button'); write.type = 'button'; write.textContent = '写成博客';
+    write.addEventListener('click', () => Workspace.compose('内贴板记录', [item.text || '', ...(item.images || []).map(image => `![图片](${image})`)].filter(Boolean).join('\n\n'), {returnTo:'/clipboard'}));
+    actions.append(remove, copy, write);
     card.append(actions);
     return card;
   }

@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/clipboard.css?v=1">
     <link rel="stylesheet" href="/css/clipboard_unified.css?v=1">
+    <link rel="stylesheet" href="/css/workspace.css?v=1">
+    <script defer src="/js/workspace.js?v=1"></script>
 </head>
 <body>
     <header class="clipboard-header site-shell site-hanging-nav">
@@ -48,6 +50,6 @@
     </main>
 
     <div id="clipboardToast" class="clipboard-toast" role="status" aria-live="polite"></div>
-    <script src="/js/clipboard.js?v=1"></script>
+    <script src="/js/clipboard.js?v=core-ux-1"></script>
 </body>
 </html>
