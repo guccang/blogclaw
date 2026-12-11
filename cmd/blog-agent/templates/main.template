@@ -3,113 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GUCCANG</title>
+    <title>Blogclaw · 工作台</title>
     <script src="/js/theme.js?v=9"></script>
-    <link rel="stylesheet" href="/css/theme.css?v=11">
-    <link rel="stylesheet" href="/css/main.css?v=themes-1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
-    <script defer src="/js/workspace_tasks.js?v=1"></script>
+    <link rel="stylesheet" href="/css/theme.css?v=12">
+    <link rel="stylesheet" href="/css/workspace.css?v=2">
+    <link rel="stylesheet" href="/css/main.css?v=workbench-2">
+    <script defer src="/js/workspace.js?v=2"></script>
+    <script defer src="/js/workspace_tasks.js?v=2"></script>
 </head>
-<body>
-    <header class="main-header site-shell site-hanging-nav">
-        <a class="brand" href="/main" aria-label="GUCCANG 主页"><span>G</span><strong>GUCCANG</strong></a>
-        <nav class="main-nav" aria-label="主页导航">
-            <a href="/link">博客</a>
-            <div class="more-menu">
-                <button id="moreMenuButton" type="button" aria-expanded="false" aria-controls="moreMenu">更多</button>
-                <div id="moreMenu" class="more-panel" hidden>
-                    <a href="/tools">实用工具</a>
-                    <a href="/insights">使用洞察</a>
-                    <a href="/public?account={{.USER_ACCOUNT}}">公开博客</a>
-                    <a href="/config">系统配置</a>
-                </div>
-            </div>
-            <a class="account-link" href="/account" aria-label="账户 {{.USER_ACCOUNT}}">{{.USER_AVATAR}}</a>
+<body class="workbench">
+    <header class="workspace-nav workbench-nav" data-main-nav>
+        <a class="workspace-brand" href="/main" aria-label="Blogclaw 首页"><svg class="workbench-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5h13V6H8a3 3 0 0 0-3 3v9.5Zm0 0A2.5 2.5 0 0 1 7.5 16H18M9 10h5m-5 3h3"/></svg>Blogclaw</a>
+        <nav aria-label="主导航">
+            <a href="/main" aria-current="page">工作台</a><a href="/link">博客</a><a href="/goal">目标</a>
         </nav>
+        <details class="workspace-more"><summary>更多</summary><div>
+            <button id="askPIButton" type="button">问 PI</button>
+            <a href="/reading">读书</a><a href="/exercise">锻炼</a><a href="/products">产品库</a>
+            <a href="/clipboard">内贴板</a><a href="/tools">实用工具</a><a href="/insights">使用洞察</a>
+            <a href="/public?account={{.USER_ACCOUNT}}">公开博客</a><a href="/account">账户</a><a href="/config">设置</a>
+        </div></details>
     </header>
-
-    <main class="main-shell site-shell">
-        <section class="query-hero site-page-hero" aria-labelledby="mainTitle">
+    <main class="workbench-shell">
+        <section class="query-hero site-page-hero workbench-hero" aria-labelledby="mainTitle">
             {{template "main_celadon_stage" .}}
             {{template "main_dunhuang_stage" .}}
-            <div class="site-page-hero__copy">
-                <p class="eyebrow site-kicker">PERSONAL KNOWLEDGE PORTAL</p>
-                <h1 id="mainTitle" class="site-page-title">今天想继续什么？</h1>
-                <p class="site-page-description">从一条搜索、一篇记录或一个正在推进的目标开始，让知识沿着今天继续生长。</p>
-                <form id="workspaceQueryForm" class="query-form site-paper-panel">
-                    <label class="sr-only" for="workspaceQuery">搜索博客、目标和任务</label>
-                    <input id="workspaceQuery" type="search" maxlength="120" autocomplete="off"
-                           placeholder="搜索博客、目标和任务">
-                    <div class="query-actions">
-                        <button class="search-button site-ticket" type="submit">搜索</button>
-                        <button class="pi-button site-ticket" id="askPIButton" type="button">问 PI</button>
-                    </div>
-                </form>
-                <p id="queryHint" class="query-hint" aria-live="polite">按 Enter 搜索，Ctrl / ⌘ K 随时查找。</p>
+            <svg class="workbench-orbits" viewBox="0 0 570 275" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+                <path class="orbit-axis" d="M310 22v230M150 138h320"/>
+                <g class="orbit-rings">
+                    <ellipse cx="310" cy="138" rx="158" ry="58" transform="rotate(-25 310 138)"/>
+                    <ellipse cx="310" cy="138" rx="142" ry="61" transform="rotate(22 310 138)"/>
+                    <circle cx="310" cy="138" r="88" stroke-dasharray="2 7"/><circle cx="310" cy="138" r="106" stroke-dasharray="1 9"/>
+                </g>
+                <ellipse class="orbit-trace" cx="310" cy="138" rx="158" ry="58" transform="rotate(-25 310 138)" pathLength="100"/>
+                <g class="orbit-star"><path d="M310 125v26m-13-13h26m-20-7 14 14m0-14-14 14"/><circle cx="310" cy="138" r="19" opacity=".5"/></g>
+            </svg>
+            <div class="site-page-hero__copy workbench-intro">
+                <div>
+                    <time id="workbenchDate" class="workbench-date"></time>
+                    <h1 id="mainTitle" class="site-page-title">工作台</h1>
+                    <p class="site-page-description">看看今天要做什么，接着写手头的文章。</p>
+                </div>
+                <a class="workbench-write" href="/editor"><span aria-hidden="true">＋</span> 写博客</a>
             </div>
-            <div class="site-page-hero__exhibit" aria-hidden="true">
-                <span class="site-page-symbol" data-symbol="portal" data-symbol-motion="portal"></span>
-            </div>
+            <button class="workbench-replay" type="button" id="replayOrbit" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 1 2 5m-2-5V6m0 6h6"/></svg>重播动效
+            </button>
             {{template "main_celadon_controls" .}}
             {{template "main_dunhuang_controls" .}}
         </section>
-
-        <section data-today-tasks aria-label="今日目标"></section>
-        <section class="continue-section site-section" aria-labelledby="continueTitle">
-            <div class="section-heading site-section-heading">
-                <div><p class="site-kicker">RECENT ARCHIVE</p><h2 id="continueTitle">最近博客</h2></div>
-                <a href="/link">查看全部</a>
-            </div>
-            {{if .RECENT_LINKS}}
-            <div class="recent-grid">
-                {{range .RECENT_LINKS}}
-                <a class="recent-card{{if .IMAGE_URL}} has-media{{end}}" href="{{.URL}}">
-                    {{if .IMAGE_URL}}
-                    <img class="recent-card-image" src="{{.IMAGE_URL}}" alt="" loading="lazy" decoding="async">
+        <form id="workspaceQueryForm" class="workbench-search" role="search" action="/search" method="get">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+            <label class="sr-only" for="workspaceQuery">搜索博客、目标和任务</label>
+            <input id="workspaceQuery" name="match" type="search" maxlength="120" autocomplete="off" placeholder="搜索博客、目标和任务" required>
+            <kbd class="workbench-shortcut">Ctrl / ⌘ K</kbd><button type="submit">搜索</button>
+        </form>
+        <div id="workbenchSuggestions" class="workspace-search-results" aria-label="搜索建议" aria-live="polite" hidden></div>
+        <p id="queryHint" class="workbench-hint" aria-live="polite"></p>
+        <div class="workbench-columns">
+            <section data-today-tasks aria-label="今日任务"><noscript><p><a href="/goal">查看今日任务</a></p></noscript></section>
+            <section class="workbench-recent" aria-labelledby="continueTitle">
+                <div class="workbench-panel-heading"><h2 id="continueTitle">最近博客</h2><a href="/link">查看全部</a></div>
+                {{if .RECENT_LINKS}}
+                <div class="recent-grid workbench-recent-list">
+                    {{range .RECENT_LINKS}}
+                    <a class="recent-card{{if .IMAGE_URL}} has-media{{end}}" href="{{.URL}}">
+                        {{if .IMAGE_URL}}
+                        <img class="recent-card-image" src="{{.IMAGE_URL}}" alt="" loading="lazy" decoding="async">
+                        {{end}}
+                        <svg class="workbench-doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8l4 4v12H6zM14 4v5h4M9 13h6m-6 3h6"/></svg>
+                        <span class="recent-card-body">
+                            <strong>{{.DESC}}</strong><time>{{.ACCESS_TIME}}</time>
+                            {{if .PREVIEW}}<span class="sr-only">{{.PREVIEW}}</span>{{end}}
+                        </span>
+                    </a>
                     {{end}}
-                    <span class="recent-card-body">
-                        <time>{{.ACCESS_TIME}}</time>
-                        <strong>{{.DESC}}</strong>
-                        <span class="recent-preview">{{.PREVIEW}}</span>
-                    </span>
-                </a>
+                </div>
+                {{else}}
+                <p class="workbench-empty">还没有阅读记录。打开一篇博客，它就会出现在这里。</p>
                 {{end}}
-            </div>
-            {{else}}
-            <div class="recent-empty site-empty-state">
-                <span class="site-symbol" data-symbol="empty" aria-hidden="true"></span>
-                <p>还没有阅读记录。</p>
-                <a href="/link">查看博客</a>
-            </div>
-            {{end}}
-        </section>
-
-        <section class="quick-section site-section" aria-labelledby="quickTitle">
-            <div class="section-heading site-section-heading"><div><p class="site-kicker">SHORTCUT TICKETS</p><h2 id="quickTitle">快速开始</h2></div><p>选择一张行动签，直接进入今天要处理的事情。</p></div>
-            <div class="quick-grid">
-                <a class="quick-item primary" href="/editor"><span>＋</span><strong>写博客</strong><small>记录现在的想法</small></a>
-                <a class="quick-item" href="/goal"><span>⚑</span><strong>目标</strong><small>查看下一步</small></a>
-                <a class="quick-item" href="/exercise"><span>↗</span><strong>锻炼</strong><small>记录一次运动</small></a>
-                <a class="quick-item" href="/reading"><span>▤</span><strong>读书</strong><small>继续阅读计划</small></a>
-                <a class="quick-item" href="/products"><span>✦</span><strong>产品库</strong><small>拆解并积累灵感</small></a>
-                <a class="quick-item" href="/clipboard"><span>⌘</span><strong>内贴板</strong><small>跨设备传递内容</small></a>
-            </div>
-        </section>
-
+            </section>
+        </div>
+        <details class="workbench-quote"><summary>今日格言</summary>
+            <blockquote id="dailyQuote">把今天能完成的一件小事，做到确实完成。</blockquote><p id="dailyQuoteSource">给正在行动的自己</p>
+        </details>
     </main>
-
-    <aside class="daily-quote" aria-label="今日格言">
-        <div class="daily-quote-rule"></div>
-        <p class="daily-quote-kicker">今日格言</p>
-        <blockquote id="dailyQuote">把今天能完成的一件小事，做到确实完成。</blockquote>
-        <p id="dailyQuoteSource" class="daily-quote-source">— 给正在行动的自己</p>
-        <span class="daily-quote-mark" aria-hidden="true">“</span>
-    </aside>
-
-    <script src="/js/visual_symbol_motion.js?v=1"></script>
     {{template "main_celadon_script" .}}
     {{template "main_dunhuang_script" .}}
-    <script src="/js/main.js?v=quote-1"></script>
+    <script src="/js/main.js?v=workbench-2"></script>
 </body>
 </html>

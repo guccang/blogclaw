@@ -5,8 +5,6 @@
     var input = document.getElementById('workspaceQuery');
     var askButton = document.getElementById('askPIButton');
     var hint = document.getElementById('queryHint');
-    var moreButton = document.getElementById('moreMenuButton');
-    var moreMenu = document.getElementById('moreMenu');
     var quoteText = document.getElementById('dailyQuote');
     var quoteSource = document.getElementById('dailyQuoteSource');
 
@@ -51,24 +49,30 @@
     });
 
     askButton.addEventListener('click', function () {
+        askButton.closest('details').open = false;
         openQuery('/ask', 'q');
     });
 
-    function setMoreOpen(open) {
-        moreMenu.hidden = !open;
-        moreButton.setAttribute('aria-expanded', String(open));
-    }
+    var date = document.getElementById('workbenchDate');
+    var today = new Date();
+    date.textContent = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' }).formatToParts(today)
+        .map(function (part) { return part.type === 'weekday' ? ' · ' + part.value : part.value; }).join('');
+    date.dateTime = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
 
-    moreButton.addEventListener('click', function () {
-        setMoreOpen(moreButton.getAttribute('aria-expanded') !== 'true');
+    // 限制单次动效时长，遵从系统减少动态效果的设置。
+    var hero = document.querySelector('.workbench-hero');
+    var replay = document.getElementById('replayOrbit');
+    var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function syncMotion() {
+        replay.hidden = motionPreference.matches;
+        hero.dataset.motion = motionPreference.matches ? 'off' : 'on';
+    }
+    replay.addEventListener('click', function () {
+        if (motionPreference.matches) return;
+        hero.dataset.motion = 'off';
+        void hero.offsetWidth;
+        hero.dataset.motion = 'on';
     });
-    document.addEventListener('click', function (event) {
-        if (!event.target.closest('.more-menu')) setMoreOpen(false);
-    });
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !moreButton.closest('[hidden]')) {
-            setMoreOpen(false);
-            moreButton.focus();
-        }
-    });
+    if (motionPreference.addEventListener) motionPreference.addEventListener('change', syncMotion);
+    syncMotion();
 })();

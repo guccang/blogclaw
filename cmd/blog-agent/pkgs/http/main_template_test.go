@@ -50,15 +50,14 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 	}
 	page := output.String()
 	for _, expected := range []string{
-		`id="workspaceQueryForm"`, `id="askPIButton"`, "继续阅读", "快速开始", `href="/link"`,
-		`href="/products"`, "产品库",
-		`data-page="main"`, `class="query-hero site-page-hero"`, `data-symbol="portal"`, `data-symbol-motion="portal"`,
-		`/js/visual_symbol_motion.js?v=1`,
-		`class="quick-section site-section"`, `class="continue-section site-section"`,
-		`class="recent-grid"`, `class="recent-card has-media"`, `loading="lazy"`, "迁移过程与关键决定",
-		`class="daily-quote"`, `id="dailyQuote"`, "今日格言",
+		`id="workspaceQueryForm"`, `action="/search"`, `id="askPIButton"`, `id="workbenchSuggestions"`,
+		`href="/link"`, `href="/products"`, "产品库", `href="/public?account=ztt"`, `href="/editor"`,
+		`data-page="main"`, `data-main-nav`, `class="query-hero site-page-hero workbench-hero"`,
+		`id="replayOrbit"`, `class="orbit-trace"`, `class="workbench-columns"`, `aria-labelledby="continueTitle"`,
+		`class="recent-card has-media"`, `loading="lazy"`, "迁移过程与关键决定",
+		`class="workbench-quote"`, `id="dailyQuote"`, "今日格言",
 		`id="celadonStage"`, `id="celadonCanvas"`, `data-celadon-mode="ambient"`,
-		`/js/celadon_rain_lab.js?v=11`, `/css/theme.css?v=11`, `/css/main.css?v=themes-1`,
+		`/js/celadon_rain_lab.js?v=11`, `/css/theme.css?v=12`, `/css/main.css?v=workbench-2`,
 		`id="mainCeladonControls"`, `data-celadon-wind-direction`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="rain"`,
 		`data-celadon-setting="lightPosition"`, `data-celadon-setting="lightVertical"`,
@@ -86,18 +85,20 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 	for _, removed := range []string{
 		`class="sidebar"`, `id="blogContainer"`, "博客数量:", "search-command-select",
 		"data-natural-motion", "natural_motion.js", "natural_motion.css", "main-theme-symbol--celadon",
+		`class="quick-grid"`, `data-search>`, `class="daily-quote"`,
 	} {
 		if strings.Contains(page, removed) {
 			t.Fatalf("main page still contains removed module %q", removed)
 		}
 	}
-	quickIndex := strings.Index(page, `class="quick-section site-section"`)
-	queryIndex := strings.Index(page, `class="query-hero site-page-hero"`)
-	continueIndex := strings.Index(page, `class="continue-section site-section"`)
-	// 首页按搜索、今日任务、最近博客、辅助入口排序。
+	if strings.Count(page, `href="/editor"`) != 1 || strings.Count(page, `type="search"`) != 1 {
+		t.Fatal("首页应只有一个写博客入口和一个搜索字段")
+	}
+	queryIndex := strings.Index(page, `id="workspaceQueryForm"`)
 	todayIndex := strings.Index(page, `data-today-tasks`)
-	if quickIndex < 0 || queryIndex < 0 || continueIndex < 0 || todayIndex < 0 || !(queryIndex < todayIndex && todayIndex < continueIndex && continueIndex < quickIndex) {
-		t.Fatalf("首页应按搜索、今日任务、最近博客、辅助入口排列")
+	continueIndex := strings.Index(page, `id="continueTitle"`)
+	if queryIndex < 0 || todayIndex < 0 || continueIndex < 0 || !(queryIndex < todayIndex && todayIndex < continueIndex) {
+		t.Fatal("首页应按搜索、今日任务、最近博客排列")
 	}
 }
 
@@ -123,19 +124,18 @@ func TestBuildMainBlogPreviewIgnoresExternalImageAndTruncatesRunes(t *testing.T)
 	}
 }
 
-func TestMainStylesUseResponsiveReadingCards(t *testing.T) {
+func TestMainStylesUseResponsiveColumnsAndReducedMotion(t *testing.T) {
 	content, err := os.ReadFile(filepath.Join("..", "..", "statics", "css", "main.css"))
 	if err != nil {
 		t.Fatalf("read main.css: %v", err)
 	}
 	styles := string(content)
 	for _, expected := range []string{
-		"var(--ui-canvas)",
-		"var(--ui-coral)",
-		"grid-template-columns: repeat(2, minmax(0, 1fr))",
-		".recent-card-image",
-		"object-fit: cover",
-		".recent-grid { grid-template-columns: 1fr; }",
+		"--wb-paper:#f5f4ef", "--wb-ink:#16253a", "--wb-gold:#e2b778",
+		"grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)",
+		".workbench-columns { grid-template-columns:minmax(0,1fr);",
+		"@media (prefers-reduced-motion:reduce)",
+		".workbench-replay { display:none; }",
 	} {
 		if !strings.Contains(styles, expected) {
 			t.Fatalf("main.css missing %q", expected)

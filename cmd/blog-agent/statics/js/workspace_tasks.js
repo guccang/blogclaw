@@ -21,9 +21,11 @@
     }
     window.WorkspaceTasks = { goalURL, setTaskStatus, writeProgress };
     panels.forEach(panel => {
+        const home = document.documentElement.dataset.page === 'main';
         panel.classList.add('workspace-task-panel');
-        panel.innerHTML = `<div class="workspace-task-heading"><h2>今日目标</h2><a href="/goal/manage?level=daily&view=detail">详细管理</a></div><div class="workspace-task-list"></div><form class="workspace-task-add"><input aria-label="添加今日任务" maxlength="160" required placeholder="今天要完成什么？"><button type="submit">添加任务</button></form><p class="workspace-feedback" role="status"></p>`;
+        panel.innerHTML = `<div class="workspace-task-heading"><h2>${home ? '今日任务' : '今日目标'}</h2><a href="/goal/manage?level=daily&view=detail">${home ? '管理目标' : '详细管理'}</a></div>${home ? '<div class="workbench-progress" hidden><span class="workbench-meter" aria-hidden="true"><i></i></span><span aria-live="polite"></span></div>' : ''}<div class="workspace-task-list"></div><form class="workspace-task-add"><input aria-label="添加今日任务" maxlength="160" required placeholder="今天要完成什么？"><button type="submit">添加任务</button></form><p class="workspace-feedback" role="status"></p>`;
         const list = panel.querySelector('.workspace-task-list');
+        const progress = panel.querySelector('.workbench-progress');
         const form = panel.querySelector('form');
         const feedback = panel.querySelector('[role=status]');
         let goal, busy = false;
@@ -33,6 +35,12 @@
                 const body = await Workspace.request('/api/goal?level=daily'); goal = body.data;
                 list.replaceChildren();
                 const tasks = (goal.tasks || []).filter(task => task.status !== 'cancelled').sort((a,b) => Number(a.status === 'completed')-Number(b.status === 'completed') || (b.importance||3)-(a.importance||3));
+                if (progress) {
+                    const done = tasks.filter(task => task.status === 'completed').length;
+                    progress.hidden = !tasks.length;
+                    progress.querySelector('i').style.width = (tasks.length ? done / tasks.length * 100 : 0) + '%';
+                    progress.lastElementChild.textContent = '已完成 ' + done + ' / ' + tasks.length;
+                }
                 if (!tasks.length) list.textContent = '今天还没有任务，在下方写下第一件事。';
                 tasks.forEach(task => {
                     const row = document.createElement('div'); row.className = 'workspace-task' + (task.status === 'completed' ? ' is-done' : '');
@@ -50,6 +58,7 @@
                     row.append(check,title,time,write); list.append(row);
                 });
             } catch(error) {
+                if (progress) progress.hidden = true;
                 feedback.textContent = '任务加载失败，请重试。';
                 const retry = document.createElement('button'); retry.textContent = '重新加载'; retry.className='workspace-action'; retry.onclick=load; list.replaceChildren(retry);
             }

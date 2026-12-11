@@ -145,6 +145,7 @@ html[data-theme="atlas-dunhuang"] .query-hero[data-dunhuang-ready="true"] > .mai
 }
 
 html[data-theme="atlas-dunhuang"] .query-hero[data-dunhuang-ready="true"][data-dunhuang-inspector="open"] {
+    display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: calc(var(--dunhuang-scene-height, 320px) + 24px) auto;
     gap: 16px;
@@ -350,3 +351,6 @@ html[data-theme="atlas-dunhuang"] .query-hero[data-dunhuang-ready="true"][data-d
 .main-dunhuang-controls[data-paused="false"] > summary::before { animation: none; }
 
 }
+
+/* 场景已就绪时，仅保留本主题的动效与控制。 */
+html[data-theme="atlas-dunhuang"] .workbench-hero[data-dunhuang-ready="true"] > :is(.workbench-orbits, .workbench-replay) { display:none; }

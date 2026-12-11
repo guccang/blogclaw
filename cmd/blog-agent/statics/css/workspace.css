@@ -39,12 +39,6 @@
 .workspace-save-status { font-size:13px; color:var(--ui-text-soft,#465563); }
 .workspace-editor-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0; }
 .workspace-linked-task { outline:2px solid var(--ui-sky,#2673b8); outline-offset:3px; scroll-margin-top:150px; }
-html[data-page="main"] .quick-grid { grid-template-columns:repeat(6,1fr); }
-html[data-page="main"] .quick-item { padding:12px!important; min-height:0!important; }
-html[data-page="main"] .quick-item small { display:none; }
-html[data-page="main"] .quick-section { margin-top:20px; }
-html[data-page="main"] .quick-section .section-heading { display:none; }
-html[data-page="main"] .query-hero { min-height:0!important; }
 html[data-page="get"] .buttons-container { top:62px; }
 html[data-page="get"] .sidebar-container { top:62px; height:calc(100vh - 62px); }
 .workspace-planning>summary { cursor:pointer; padding:16px 0; font-size:18px; }
@@ -68,13 +62,6 @@ html[data-page="get"] .sidebar-container { top:62px; height:calc(100vh - 62px); 
 /* 主题选择与更多菜单共用入口，避免固定按钮互相遮挡。 */
 .has-workspace-nav .workspace-more .ui-theme-picker { position:static!important; padding:8px 0; }
 .has-workspace-nav .workspace-more .ui-theme-picker__panel { right:0; top:100%; width:min(340px,calc(100vw - 32px)); }
-html[data-page="main"] .has-workspace-nav .query-hero { padding:20px 0!important; margin:0!important; }
-html[data-page="main"] .has-workspace-nav .query-hero .site-page-title { margin:0 0 12px; }
-html[data-page="main"] .has-workspace-nav .query-hero .site-page-description { margin:0 0 16px; }
-html[data-page="main"] .has-workspace-nav .query-form { margin-top:12px; }
-html[data-page="main"] .has-workspace-nav .quick-section { padding-top:0; }
-html[data-page="main"] .has-workspace-nav .site-page-hero__exhibit { display:none; }
-html[data-page="main"] .has-workspace-nav .continue-section { padding-top:24px; }
 .workspace-task-panel .workspace-feedback:empty { display:none; }
 .workspace-search-item { margin-bottom:16px; }
 .workspace-search-item small { display:block; margin-bottom:8px; }
