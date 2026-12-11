@@ -165,7 +165,7 @@ func HandleHelp(w h.ResponseWriter, r *h.Request) {
 
 	emitUsageHook(r, account, blog.HookPageOpened, "help", "page", blogname, blogname, "", nil, map[string]any{"status": "success"})
 	emitUsageHook(r, account, blog.HookPageOpened, "blog_reader", "blog", blogname, blogname, "", map[string]any{"public": usepublic != 0}, map[string]any{"status": "success"})
-	view.PageGetBlog(blogname, w, usepublic, account)
+	view.PageGetBlog(blogname, w, usepublic, account, getAccountFromRequest(r))
 }
 
 // HandleGetShare handles shared blog/tag access
@@ -196,7 +196,7 @@ func HandleGetShare(w h.ResponseWriter, r *h.Request) {
 			return
 		}
 		usepublic := 1
-		view.PageGetBlog(name, w, usepublic, account)
+		view.PageGetBlog(name, w, usepublic, account, getAccountFromRequest(r))
 	} else if t == 1 {
 		// tag
 		tag := share.GetSharedTag(name)
@@ -401,7 +401,7 @@ func HandleGet(w h.ResponseWriter, r *h.Request) {
 		_ = userAgent
 	}
 
-	view.PageGetBlog(blogname, w, usepublic, account)
+	view.PageGetBlog(blogname, w, usepublic, account, getAccountFromRequest(r))
 }
 
 // HandleDelete handles blog deletion

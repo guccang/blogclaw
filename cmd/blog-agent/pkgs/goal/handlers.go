@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -125,6 +126,9 @@ func HandleSaveGoal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	account := getAccount(r)
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
 	goal, err := GetGoal(account, req.Level, req.Period)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
@@ -507,10 +511,14 @@ func HandleAddTaskNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Level   string `json:"level"`
-		Period  string `json:"period"`
-		TaskID  string `json:"task_id"`
-		Content string `json:"content"`
+		Level        string `json:"level"`
+		Period       string `json:"period"`
+		TaskID       string `json:"task_id"`
+		Content      string `json:"content"`
+		ProgressBlog *struct {
+			Account string `json:"account"`
+			Title   string `json:"title"`
+		} `json:"progress_blog"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
@@ -519,7 +527,21 @@ func HandleAddTaskNote(w http.ResponseWriter, r *http.Request) {
 	}
 
 	account := getAccount(r)
-	if err := AddTaskNote(account, req.Level, req.Period, req.TaskID, req.Content); err != nil {
+	blogTitle := ""
+	if req.ProgressBlog != nil {
+		if account == "" || account != req.ProgressBlog.Account {
+			w.WriteHeader(http.StatusForbidden)
+			json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "Progress blog belongs to another session"})
+			return
+		}
+		blogTitle = req.ProgressBlog.Title
+		if strings.TrimSpace(blogTitle) == "" {
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": "Progress blog title is required"})
+			return
+		}
+	}
+	if err := addTaskNote(account, req.Level, req.Period, req.TaskID, req.Content, blogTitle); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"status": "error", "message": err.Error()})
 		return

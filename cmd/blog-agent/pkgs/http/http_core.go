@@ -112,7 +112,7 @@ func HandleEditor(w h.ResponseWriter, r *h.Request) {
 		h.Redirect(w, r, "/index", 302)
 		return
 	}
-	view.PageEditor(w, "", "")
+	view.PageEditor(w, "", "", getAccountFromRequest(r))
 }
 
 // HandleLink handles the main link/dashboard page
