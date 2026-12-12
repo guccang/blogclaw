@@ -9,6 +9,7 @@ import (
 	log "mylog"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -19,6 +20,9 @@ const (
 	LevelMonthly = "monthly"
 	LevelYearly  = "yearly"
 )
+
+// 目标以整份文档保存，串行化读-改-写，避免并发操作覆盖备注。
+var goalMutationMu sync.Mutex
 
 // Goal represents a unified goal at any level (daily/weekly/monthly/yearly)
 type Goal struct {
@@ -70,9 +74,10 @@ type Subtask struct {
 
 // TaskNote represents a note attached to a Task
 type TaskNote struct {
-	ID        string `json:"id"`
-	Content   string `json:"content"`
-	CreatedAt string `json:"created_at"`
+	ID                string `json:"id"`
+	Content           string `json:"content"`
+	CreatedAt         string `json:"created_at"`
+	ProgressBlogTitle string `json:"progress_blog_title,omitempty"`
 }
 
 // GoalSummary provides a lightweight summary for cortana-friendly access
@@ -214,6 +219,9 @@ func SaveGoal(account string, goal *Goal) error {
 
 // AddTask adds a task to a goal
 func AddTask(account, level, period string, task Task) (*Task, error) {
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
 	goal, err := GetGoal(account, level, period)
 	if err != nil {
 		return nil, err
@@ -247,6 +255,9 @@ func AddTask(account, level, period string, task Task) (*Task, error) {
 
 // UpdateTask updates a task within a goal
 func UpdateTask(account, level, period, taskID string, updated Task) error {
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
 	goal, err := GetGoal(account, level, period)
 	if err != nil {
 		return err
@@ -269,6 +280,8 @@ func UpdateTask(account, level, period, taskID string, updated Task) error {
 			if err := validateTaskSchedule(goal, updated, taskID, requireSchedule); err != nil {
 				return err
 			}
+			// 编辑/勾选任务可能提交旧快照；备注由独立接口维护。
+			updated.Notes = t.Notes
 			goal.Tasks[i] = updated
 			return SaveGoal(account, goal)
 		}
@@ -425,6 +438,9 @@ func executionSlotKey(level string, schedule ExecutionSlot) string {
 
 // DeleteGoal removes an entire goal (blog entry) for the given level and period
 func DeleteGoal(account, level, period string) error {
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
 	title := goalTitle(level, period)
 	ret := blog.DeleteBlogWithAccount(account, title)
 	if ret != 0 {
@@ -525,6 +541,9 @@ func isoWeekStart(year, week int) time.Time {
 
 // DeleteTask removes a task from a goal
 func DeleteTask(account, level, period, taskID string) error {
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
 	goal, err := GetGoal(account, level, period)
 	if err != nil {
 		return err
@@ -717,6 +736,17 @@ func resolveParentPeriod(level, period string) (string, string, error) {
 
 // AddTaskNote adds a note to a specific task within a goal
 func AddTaskNote(account, level, period, taskID, content string) error {
+	return addTaskNote(account, level, period, taskID, content, "")
+}
+
+// addTaskNote 只对进展博客去重；普通备注仍允许相同文本。
+func addTaskNote(account, level, period, taskID, content, blogTitle string) error {
+	goalMutationMu.Lock()
+	defer goalMutationMu.Unlock()
+
+	if blogTitle != "" && blog.GetBlogWithAccount(account, blogTitle) == nil {
+		return fmt.Errorf("progress blog not found")
+	}
 	goal, err := GetGoal(account, level, period)
 	if err != nil {
 		return err
@@ -724,10 +754,18 @@ func AddTaskNote(account, level, period, taskID, content string) error {
 
 	for i, t := range goal.Tasks {
 		if t.ID == taskID {
+			if blogTitle != "" {
+				for _, note := range t.Notes {
+					if note.ProgressBlogTitle == blogTitle {
+						return nil
+					}
+				}
+			}
 			note := TaskNote{
-				ID:        fmt.Sprintf("%d", time.Now().UnixNano()),
-				Content:   content,
-				CreatedAt: time.Now().Format("2006-01-02 15:04:05"),
+				ID:                fmt.Sprintf("%d", time.Now().UnixNano()),
+				Content:           content,
+				CreatedAt:         time.Now().Format("2006-01-02 15:04:05"),
+				ProgressBlogTitle: blogTitle,
 			}
 			goal.Tasks[i].Notes = append(goal.Tasks[i].Notes, note)
 			return SaveGoal(account, goal)

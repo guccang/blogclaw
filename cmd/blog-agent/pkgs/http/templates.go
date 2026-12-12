@@ -24,10 +24,10 @@ var view = struct {
 	PageBookDetail         func(h.ResponseWriter, *module.Book)
 	PageDiaryPasswordError func(h.ResponseWriter, string)
 	PageDiaryPasswordInput func(h.ResponseWriter, string)
-	PageEditor             func(h.ResponseWriter, string, string)
+	PageEditor             func(h.ResponseWriter, string, string, string)
 	PageExercise           func(h.ResponseWriter)
 	PageExercisePro        func(h.ResponseWriter)
-	PageGetBlog            func(string, h.ResponseWriter, int, string)
+	PageGetBlog            func(string, h.ResponseWriter, int, string, string)
 	PageGoal               func(h.ResponseWriter)
 	PageGoalManage         func(h.ResponseWriter)
 	PageIndex              func(h.ResponseWriter)
@@ -151,6 +151,7 @@ type EditorData struct {
 	COMMENTS     []CommentDatas
 	ENCRYPT      string
 	ACCOUNT      string
+	VIEWER       string
 	IS_LARGE     bool
 	CONTENT_SIZE int
 	// 权限状态字段
@@ -428,7 +429,7 @@ func PageLink(w h.ResponseWriter, flag int, account string) {
 	}
 }
 
-func PageEditor(w h.ResponseWriter, init_title string, init_content string) {
+func PageEditor(w h.ResponseWriter, init_title string, init_content string, account string) {
 	exeDir := config.GetHttpTemplatePath()
 	tmpl, err := t.ParseFiles(filepath.Join(exeDir, "markdown_editor.template"))
 	if err != nil {
@@ -455,6 +456,7 @@ func PageEditor(w h.ResponseWriter, init_title string, init_content string) {
 	data := EditorData{
 		TITLE:        title,
 		CONTENT:      content,
+		VIEWER:       account,
 		AUTHTYPE:     authTypeString,
 		TAGS:         "",
 		ENCRYPT:      "",
@@ -485,7 +487,7 @@ func PageImagePasteDemo(w h.ResponseWriter) {
 	}
 }
 
-func PageGetBlog(blogname string, w h.ResponseWriter, usepublic int, account string) {
+func PageGetBlog(blogname string, w h.ResponseWriter, usepublic int, account, viewer string) {
 	blogObj := control.GetBlog(account, blogname)
 	if blogObj == nil {
 		h.Error(w, fmt.Sprintf("blogname=%s not find", blogname), h.StatusBadRequest)
@@ -530,6 +532,7 @@ func PageGetBlog(blogname string, w h.ResponseWriter, usepublic int, account str
 		TAGS:         blogObj.Tags,
 		ENCRYPT:      encrypt_str,
 		ACCOUNT:      account,
+		VIEWER:       viewer,
 		IS_LARGE:     isLarge,
 		CONTENT_SIZE: len(blogObj.Content),
 		IS_PRIVATE:   isPrivate,
@@ -638,7 +641,7 @@ func PageSearchNormal(match string, w h.ResponseWriter, r *h.Request) int {
 		if b != nil {
 			content = b.Content
 		}
-		PageEditor(w, title, content)
+		PageEditor(w, title, content, account)
 		return 0
 	}
 	// 分享private连接

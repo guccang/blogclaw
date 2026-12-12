@@ -15,7 +15,30 @@
     returnLink.addEventListener('click',event=>{
         if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&document.referrer&&history.length>1&&Workspace.localURL(document.referrer)===Workspace.localURL(returnLink.href)) {event.preventDefault();history.back();}
     });
-    let context={}, saving=false, submitted='', baseline='', linked=false;
+    let context={}, saving=false, submitted='', baseline='', pending=null, linking=false;
+    const account=document.documentElement.dataset.viewer;
+    const draft=params.get('draft');
+    const draftKey=draft?'workspace-progress-draft:'+draft:'';
+    const pendingKey=title=>'workspace-progress:'+JSON.stringify([account,title]);
+    const articleURL=title=>'/get?blogname='+encodeURIComponent(title);
+    function storePending(link) {
+        try {
+            sessionStorage.setItem(pendingKey(link.title),JSON.stringify(link));
+            if(draftKey)sessionStorage.setItem(draftKey,JSON.stringify({account,title:link.title}));
+        } catch {}
+    }
+    function restorePending() {
+        if(!account)return null;
+        try {
+            let title=textarea.dataset.blogname;
+            if(isNew && draftKey) {
+                const saved=JSON.parse(sessionStorage.getItem(draftKey));
+                if(saved?.account===account)title=saved.title;
+            }
+            return title?JSON.parse(sessionStorage.getItem(pendingKey(title))):null;
+        } catch {return null;}
+    }
+    function setArticleLink(title) {view.href=articleURL(title);view.hidden=false;}
     // 只比较编辑字段；查询面板中的输入不会触发未保存提醒。
     function snapshot() {
         return JSON.stringify([textarea.value,...Array.from(document.querySelectorAll('#title,#tags,#encrypt,#encrypt-password,[name=base_auth_type],#diary_permission,#encrypt_permission')).map(el=>el.type==='radio'||el.type==='checkbox'?el.checked:el.value??el.textContent)]);
@@ -23,7 +46,19 @@
     // 更新提示时保留正在保存状态；请求期间继续输入仍算未保存。
     function refresh() { if(!saving)status.textContent=snapshot()===baseline?'已保存':'有未保存的修改'; }
     baseline=snapshot(); status.textContent=isNew?'尚未保存':'已保存';
-    const draft=params.get('draft');
+    pending=restorePending();
+    if(pending) {
+        returnLink.href=Workspace.localURL(pending.returnTo||returnLink.href);
+        setArticleLink(pending.title);
+        showRetry();
+        // 新建页只恢复已保存文章的待关联状态，不重新提交空白表单。
+        if(isNew) {
+            const title=document.getElementById('title');
+            title.value=pending.title; title.readOnly=true;
+            textarea.readOnly=true; save.disabled=true;
+            return;
+        }
+    }
     if(isNew && draft) {
         try {
             const raw=sessionStorage.getItem('workspace-compose:'+draft); sessionStorage.removeItem('workspace-compose:'+draft);
@@ -41,17 +76,35 @@
     function begin() { if(saving)return false; saving=true; submitted=snapshot(); save.disabled=true; status.textContent='正在保存…'; return true; }
     // 保存失败时恢复按钮并保留编辑内容。
     function fail() { saving=false;save.disabled=false;status.textContent='保存失败，内容已保留，请重试。'; }
-    // 博客保存成功与任务关联分别反馈，关联失败可单独重试。
-    async function linkProgress(url) {
-        if(!context.task||linked)return;
-        try {
-            await Workspace.request('/api/goal/task/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:context.level,period:context.period,task_id:context.task,content:'进展博客：'+location.origin+url})});
-            linked=true; status.textContent=snapshot()===baseline?'博客已保存，已关联任务':'进展已关联，仍有未保存修改';
-            actions.querySelector('[data-retry-link]')?.remove();
-        } catch {
-            status.textContent='博客已保存，任务关联失败。';
-            if(!actions.querySelector('[data-retry-link]')) {const retry=document.createElement('button');retry.type='button';retry.className='workspace-action';retry.dataset.retryLink='';retry.textContent='重试关联任务';retry.onclick=()=>linkProgress(url);actions.append(retry);}
+    function showRetry() {
+        status.textContent='博客已保存，任务关联失败。';
+        let retry=actions.querySelector('[data-retry-link]');
+        if(!retry) {
+            retry=document.createElement('button');retry.type='button';retry.className='workspace-action';
+            retry.dataset.retryLink='';retry.textContent='重试关联任务';retry.onclick=linkProgress;
+            actions.append(retry);
         }
+        retry.disabled=false;
+    }
+    // 只重试关联。发请求前记录待办，收到成功响应后才清除。
+    async function linkProgress() {
+        if(!pending||linking)return;
+        linking=true;
+        const {title,level,period,task}=pending;
+        const retry=actions.querySelector('[data-retry-link]');
+        if(retry)retry.disabled=true;
+        status.textContent='博客已保存，正在关联任务…';
+        try {
+            await Workspace.request('/api/goal/task/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level,period,task_id:task,content:'进展博客：'+location.origin+articleURL(title),progress_blog:{account,title}})});
+            try {
+                sessionStorage.removeItem(pendingKey(title));
+                if(pending.draftKey)sessionStorage.removeItem(pending.draftKey);
+            } catch {}
+            pending=null;
+            status.textContent=(isNew&&save.disabled)||snapshot()===baseline?'博客已保存，已关联任务':'进展已关联，仍有未保存修改';
+            retry?.remove();
+        } catch {showRetry();}
+        finally {linking=false;}
     }
     // 使用服务端实际标题更新保存基线和查看地址。
     function success(savedTitle, requestedTitle) {
@@ -60,8 +113,15 @@
             const field=document.getElementById('title'); if(field.value.trim()===requestedTitle)field.value=savedTitle;
         }
         saving=false;save.disabled=false;baseline=submitted;refresh();
-        const title=document.getElementById('title'); const url='/get?blogname='+encodeURIComponent(isNew?(savedTitle||title.value.trim()):title.textContent.trim());
-        view.href=url;view.hidden=false;linkProgress(url);
+        const title=document.getElementById('title');
+        const actualTitle=isNew?(savedTitle||title.value.trim()):textarea.dataset.blogname;
+        setArticleLink(actualTitle);
+        if(!pending && account && context.task && actualTitle) {
+            pending={title:actualTitle,level:context.level,period:context.period,task:context.task,returnTo:context.returnTo,draftKey};
+            context={};
+            storePending(pending);
+            linkProgress();
+        } else if(pending && !linking) showRetry();
     }
     window.WorkspaceEditor={begin,fail,success,refresh};
     // 编辑深链直接进入正文，移动端默认单栏。

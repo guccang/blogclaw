@@ -30,12 +30,14 @@ func Init() {
 	}()
 }
 
-func SaveBlog(account string, item *module.Blog) {
+func SaveBlog(account string, item *module.Blog) error {
 	persistence.Lock()
 	defer persistence.Unlock()
 	if err := sqliteSaveBlog(account, item); err != nil {
 		log.ErrorF(log.ModulePersistence, "sqlite save blog title=%s err=%s", item.Title, err.Error())
+		return err
 	}
+	return nil
 }
 
 func SaveBlogs(account string, blogs map[string]*module.Blog) {

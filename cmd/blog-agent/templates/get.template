@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page="get">
+<html lang="zh-CN" data-page="get"{{if eq .ACCOUNT .VIEWER}} data-viewer="{{.VIEWER}}"{{end}}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/css/workspace.css?v=1">
     <script defer src="/js/workspace.js?v=1"></script>
     <script defer src="/js/workspace_tasks.js?v=1"></script>
-    <script defer src="/js/workspace_editor.js?v=1"></script>
+    <script defer src="/js/workspace_editor.js?v=2"></script>
     <script defer src="/js/workspace_links.js?v=1"></script>
 </head>
 <body id="body" class="th_black">

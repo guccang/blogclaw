@@ -88,18 +88,21 @@ func GetBlogsWithAccount(account string) map[string]*module.Blog {
 func GetBlogWithAccount(account, title string) *module.Blog {
 	store := getBlogStore(account)
 	store.mu.RLock()
-	defer store.mu.RUnlock()
+	cached := store.blogs[title]
+	store.mu.RUnlock()
+	if cached != nil {
+		return cached
+	}
 
-	if b, ok := store.blogs[title]; ok {
-		return b
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	// 读锁升级期间可能已有写入，不用旧读结果覆盖缓存。
+	if cached := store.blogs[title]; cached != nil {
+		return cached
 	}
 	b := db.GetBlogWithAccount(account, title)
 	if b != nil {
-		store.mu.RUnlock()
-		store.mu.Lock()
 		store.blogs[title] = b
-		store.mu.Unlock()
-		store.mu.RLock()
 	}
 	return b
 }
@@ -199,8 +202,10 @@ func AddBlogWithAccount(account string, udb *module.UploadedBlogData) int {
 	}
 
 	log.DebugF(log.ModuleBlog, "add blog %s", title)
+	if err := db.SaveBlog(account, b); err != nil {
+		return 1
+	}
 	store.blogs[title] = b
-	db.SaveBlog(account, b)
 	// 将实际保存标题返回调用方，兼容自动日期后缀。
 	udb.Title = title
 	return 0
@@ -226,16 +231,21 @@ func ModifyBlogWithAccount(account string, udb *module.UploadedBlogData) int {
 	}
 
 	log.DebugF(log.ModuleBlog, "modify blog %s", udb.Title)
-	b.Content = udb.Content
-	b.ModifyTime = strTime()
-	b.ModifyNum++
-	b.AuthType = authType
-	b.Tags = udb.Tags
+	// 持久化成功后才更新缓存；失败不应被后续重试误认为已保存。
+	updated := *b
+	updated.Content = udb.Content
+	updated.ModifyTime = strTime()
+	updated.ModifyNum++
+	updated.AuthType = authType
+	updated.Tags = udb.Tags
 	if udb.Account != "" {
-		b.Account = udb.Account
+		updated.Account = udb.Account
 	}
 
-	db.SaveBlog(account, b)
+	if err := db.SaveBlog(account, &updated); err != nil {
+		return 1
+	}
+	store.blogs[udb.Title] = &updated
 	return 0
 }
 
@@ -341,9 +351,20 @@ func UpdateAccessTimeWithAccount(account string, b *module.Blog) {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 
-	b.AccessTime = strTime()
-	b.AccessNum++
-	db.SaveBlog(account, b)
+	// 页面拿到的旧快照不能覆盖刚写入的正文或权限。
+	current := store.blogs[b.Title]
+	if current == nil {
+		current = db.GetBlogWithAccount(account, b.Title)
+		if current == nil {
+			return
+		}
+	}
+	updated := *current
+	updated.AccessTime = strTime()
+	updated.AccessNum++
+	if err := db.SaveBlog(account, &updated); err == nil {
+		store.blogs[b.Title] = &updated
+	}
 }
 
 // GetBlogAuthTypeWithAccount 获取博客权限类型
