@@ -122,6 +122,7 @@ html[data-theme="atlas-celadon"] .query-hero[data-celadon-ready="true"] > .main-
 }
 
 html[data-theme="atlas-celadon"] .query-hero[data-celadon-ready="true"][data-celadon-inspector="open"] {
+    display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: calc(var(--celadon-scene-height, 320px) + 24px) auto;
     gap: 16px;
@@ -329,3 +330,6 @@ html[data-theme="atlas-celadon"] .query-hero[data-celadon-ready="true"][data-cel
 .main-celadon-controls[data-paused="false"] > summary::before { animation: none; }
 
 }
+
+/* 场景已就绪时，仅保留本主题的动效与控制。 */
+html[data-theme="atlas-celadon"] .workbench-hero[data-celadon-ready="true"] > :is(.workbench-orbits, .workbench-replay) { display:none; }
