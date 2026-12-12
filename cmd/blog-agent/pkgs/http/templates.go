@@ -1,21 +1,23 @@
 package http
 
 import (
-	"auth"
-	"config"
 	"fmt"
 	t "html/template"
-	"module"
-	log "mylog"
 	h "net/http"
 	"net/url"
 	"path/filepath"
-	"search"
-	control "service"
-	"share"
 	"sort"
 	"strings"
 	"time"
+
+	"auth"
+	"config"
+	"module"
+	log "mylog"
+	"piagent"
+	"search"
+	control "service"
+	"share"
 )
 
 // viewGroups template helpers with the former view package's call shape while
@@ -539,7 +541,7 @@ func PageGetBlog(blogname string, w h.ResponseWriter, usepublic int, account, vi
 		IS_PUBLIC:    isPublic,
 		IS_DIARY:     isDiary,
 		IS_ENCRYPTED: isEncrypted,
-		PI_ENABLED:   !isDiary && !isEncrypted,
+		PI_ENABLED:   !isDiary && !isEncrypted && account == viewer && piagent.AllowSource(blogObj.Title),
 	}
 
 	err = tmpl.Execute(w, data)
@@ -706,24 +708,12 @@ func PageSkill(w h.ResponseWriter) {
 	}
 }
 
-// PageGoal renders the unified goal management page
+// PageGoal 与历史管理地址共用每日安排页，保留地址中的任务定位参数。
 func PageGoal(w h.ResponseWriter) {
-	tmpDir := config.GetHttpTemplatePath()
-	tmpl, err := t.ParseFiles(filepath.Join(tmpDir, "goal_map.template"))
-	if err != nil {
-		log.Debug(log.ModuleView, err.Error())
-		h.Error(w, "Failed to parse goal template", h.StatusInternalServerError)
-		return
-	}
-
-	err = tmpl.Execute(w, nil)
-	if err != nil {
-		log.Debug(log.ModuleView, err.Error())
-		h.Error(w, "Failed to render goal template", h.StatusInternalServerError)
-		return
-	}
+	PageGoalManage(w)
 }
 
+// PageGoalManage 渲染每日安排和周期统计。
 func PageGoalManage(w h.ResponseWriter) {
 	tmpDir := config.GetHttpTemplatePath()
 	tmpl, err := t.ParseFiles(filepath.Join(tmpDir, "goal.template"))
@@ -941,24 +931,6 @@ func PageDiaryPasswordError(w h.ResponseWriter, blogname string) {
 	if err != nil {
 		log.Debug(log.ModuleView, err.Error())
 		h.Error(w, "Failed to render template diary_password_error.template", h.StatusInternalServerError)
-		return
-	}
-}
-
-// 智能助手页面
-func PageAssistant(w h.ResponseWriter) {
-	tempDir := config.GetHttpTemplatePath()
-	tmpl, err := t.ParseFiles(filepath.Join(tempDir, "assistant.template"))
-	if err != nil {
-		log.Debug(log.ModuleView, err.Error())
-		h.Error(w, "Failed to parse assistant template", h.StatusInternalServerError)
-		return
-	}
-
-	err = tmpl.Execute(w, nil)
-	if err != nil {
-		log.Debug(log.ModuleView, err.Error())
-		h.Error(w, "Failed to render assistant template", h.StatusInternalServerError)
 		return
 	}
 }

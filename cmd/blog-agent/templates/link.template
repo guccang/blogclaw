@@ -8,8 +8,8 @@
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/link.css?v=unified-1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
 </head>
 <body class="library-page">
     <header class="library-header site-shell site-hanging-nav">

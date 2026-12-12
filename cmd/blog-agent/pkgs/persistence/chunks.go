@@ -2,11 +2,12 @@ package persistence
 
 import (
 	"database/sql"
-	"module"
 	"sort"
 	"strconv"
 	"strings"
 	"unicode"
+
+	"module"
 )
 
 const (
@@ -168,7 +169,7 @@ func SearchBlogChunks(account, query string, limit int) ([]BlogChunkSearchResult
 	rows, err := requireSQLite().Query(`SELECT f.blog_title,f.chunk_index,f.heading,f.content
 		FROM blog_chunks_fts f JOIN blogs b ON b.account=f.account AND b.title=f.blog_title
 		WHERE f.account=? AND blog_chunks_fts MATCH ? AND b.encrypt=0 AND (b.auth_type & ?) = 0
-		ORDER BY bm25(blog_chunks_fts) LIMIT ?`, account, strings.Join(quoted, " OR "), module.EAuthType_diary, candidateLimit)
+		ORDER BY bm25(blog_chunks_fts) LIMIT ?`, account, strings.Join(quoted, " OR "), module.EAuthType_diary|module.EAuthType_encrypt, candidateLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -194,7 +195,7 @@ func SearchBlogChunks(account, query string, limit int) ([]BlogChunkSearchResult
 
 	conditions := make([]string, 0, len(terms))
 	args := make([]any, 0, 3+len(terms)*3)
-	args = append(args, account, module.EAuthType_diary)
+	args = append(args, account, module.EAuthType_diary|module.EAuthType_encrypt)
 	for _, term := range terms {
 		conditions = append(conditions, `(instr(lower(c.blog_title),lower(?))>0 OR instr(lower(c.heading),lower(?))>0 OR instr(lower(c.content),lower(?))>0)`)
 		args = append(args, term, term, term)

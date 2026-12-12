@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/clipboard.css?v=1">
     <link rel="stylesheet" href="/css/clipboard_unified.css?v=1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
 </head>
 <body>
     <header class="clipboard-header site-shell site-hanging-nav">

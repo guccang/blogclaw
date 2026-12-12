@@ -10,7 +10,7 @@
 .workspace-more { position:relative; }
 .workspace-more>div { position:absolute; right:0; top:34px; width:170px; padding:10px; background:var(--ui-surface,#fff); border:1px solid var(--ui-line-soft,#ddd); box-shadow:0 8px 25px #0002; border-radius:8px; }
 .workspace-more a { display:block; padding:10px; }
-.workspace-dialog { width:min(640px,calc(100vw - 32px)); max-height:80vh; padding:24px; border:1px solid var(--ui-line-soft,#ddd); border-radius:12px; background:var(--ui-surface,#fff); color:var(--ui-text,#243545); box-sizing:border-box; }
+.workspace-dialog { margin:auto; width:min(640px,calc(100vw - 32px)); max-height:80vh; padding:24px; border:1px solid var(--ui-line-soft,#ddd); border-radius:12px; background:var(--ui-surface,#fff); color:var(--ui-text,#243545); box-sizing:border-box; }
 .workspace-dialog::backdrop { background:#14233088; }
 .workspace-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .workspace-dialog label { display:block; margin-bottom:12px; font-weight:600; }
@@ -98,4 +98,15 @@ html[data-page="markdown-editor"] .has-workspace-nav .save-action { white-space:
 @media(max-width:700px) {
  html[data-page="markdown-editor"] .has-workspace-nav .writing-header .workspace-editor-actions { flex-basis:100%; justify-content:flex-end; }
  html[data-page="markdown-editor"] .has-workspace-nav .article-meta { padding:12px 0; }
+}
+
+/* 日期与时间输入保持同一行，窄屏仍能编辑任务。 */
+.workspace-link-dialog :is(input:not([type=checkbox]),textarea,select) {display:block;box-sizing:border-box;width:100%;margin-top:6px;}
+.workspace-link-dialog .workspace-row label {min-width:0;flex:1;}
+.workspace-link-dialog .workspace-row {flex-wrap:wrap;}
+.workspace-dialog.workspace-link-dialog {max-width:500px;max-height:90dvh;}
+@media(max-width:550px) {
+ .workspace-search-form .workspace-row input {flex-basis:100%;}
+ .workspace-search-form .workspace-row button {padding:9px 12px;}
+ .workspace-search-form [data-close] {margin-left:auto;}
 }

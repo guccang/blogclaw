@@ -1,31 +1,114 @@
 <!DOCTYPE html>
+<!-- 目标管理聚焦一天。周期切换只用于统计，两个旧地址共用此页。 -->
 <html lang="zh-CN" data-page="goal-manage">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>目标管理 - GUCCANG</title>
+    <title>每日安排 · Blogclaw</title>
     <script src="/js/theme.js?v=9"></script>
-    <link rel="stylesheet" href="/css/theme.css?v=10">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/goal.css?v=goal-pan-1">
-    <link rel="stylesheet" href="/css/goal_manage.css?v=1">
-    <link rel="stylesheet" href="/css/goal_manage_unified.css?v=1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
-    <script defer src="/js/workspace_tasks.js?v=1"></script>
+    <link rel="stylesheet" href="/css/theme.css?v=12">
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <link rel="stylesheet" href="/css/planner.css?v=1">
+    <script defer src="/js/workspace.js?v=3"></script>
+    <script defer src="/js/workspace_tasks.js?v=3"></script>
+    <script defer src="/js/planner.js?v=1"></script>
+    <script defer src="/js/planner_drafts.js?v=1"></script>
 </head>
 <body>
-    <main class="goal-manage-shell site-shell">
-        <section class="site-page-hero" aria-labelledby="goalManageTitle">
-            <div class="site-page-hero__copy">
-                <p class="site-kicker">GOAL · WORKSPACE</p>
-                <h1 id="goalManageTitle" class="site-page-title">把方向拆成今天能完成的动作。</h1>
-                <p class="site-page-description">在同一工作台中维护目标层级、任务进度和周期复盘。</p>
-            </div>
-            <div class="site-page-hero__exhibit" aria-hidden="true"><span class="site-page-symbol" data-symbol="goal"></span></div>
+<main class="planner">
+    <header class="plan-bar">
+        <h1>目标</h1>
+        <nav aria-label="目标视图" class="plan-switch">
+            <button id="showDay" type="button" aria-pressed="true">每日安排</button>
+            <button id="showStats" type="button" aria-pressed="false">统计</button>
+        </nav>
+        <button id="planAI" class="plan-primary" type="button" disabled>✦ AI 排期</button>
+    </header>
+    <div class="plan-date">
+        <button id="previousDay" type="button" aria-label="前一天">‹</button>
+        <input id="planDate" type="date" aria-label="查看日期" min="0001-01-01" max="9999-12-31">
+        <button id="nextDay" type="button" aria-label="后一天">›</button>
+        <button id="goToday" type="button">今天</button>
+        <span id="daySummary"></span><button type="button" id="jumpInbox">待安排</button>
+    </div>
+    <div id="planWeek" aria-label="本周日期"></div>
+    <p id="planFeedback" role="status"></p>
+    <button id="planReload" type="button" hidden>重新加载</button>
+    <section id="planSource" hidden></section>
+    <div id="planDay" class="plan-columns" hidden>
+        <section class="plan-sheet">
+            <header><h2 id="dayLabel">时间表</h2><span id="timeSummary"></span></header>
+            <form id="quickAdd" class="plan-quick">
+                <input name="title" required maxlength="160" placeholder="这一天做什么？" aria-label="任务名称">
+                <button type="button" id="setTime" aria-expanded="false">设时间</button>
+                <button class="plan-primary" type="submit">添加</button>
+                <div id="quickTimes" class="plan-times" hidden>
+                    <label>开始<input type="time" name="start"></label>
+                    <label>结束<input type="time" name="end"></label>
+                </div>
+            </form>
+            <div id="dayList"></div>
         </section>
-        <goal-app></goal-app>
-    </main>
-    <script type="module" src="/js/goal/components/goal-app.js?v=core-ux-1"></script>
+        <section class="plan-sheet plan-inbox">
+            <header><h2>待安排</h2><span id="inboxCount"></span></header>
+            <form id="inboxAdd" class="plan-quick">
+                <input name="title" required maxlength="160" placeholder="先记下一件事" aria-label="待安排任务名称">
+                <button type="submit">记下</button>
+            </form>
+            <div id="inboxList"></div>
+            <details id="originHistory" hidden><summary>查看以前的目标概述</summary><div></div></details>
+        </section>
+    </div>
+    <section id="planStats" class="plan-sheet" hidden>
+        <header><h2 id="rangeTitle">完成情况</h2>
+            <nav class="plan-switch" aria-label="统计周期">
+                <button data-range="day" aria-pressed="true">日</button>
+                <button data-range="week" aria-pressed="false">周</button>
+                <button data-range="month" aria-pressed="false">月</button>
+                <button data-range="year" aria-pressed="false">年</button>
+            </nav>
+        </header>
+        <dl id="statTotals"></dl>
+        <p>按安排日期统计。计划时长只计算已设起止时间的任务，不代表实际用时。</p>
+        <div id="statDays"></div>
+    </section>
+</main>
+<dialog id="taskDialog" class="workspace-dialog plan-dialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm">
+        <header><h2 id="taskDialogTitle">任务详情</h2><button type="button" data-close aria-label="关闭">×</button></header>
+        <p id="taskOrigin"></p>
+        <label>任务名称<input name="title" required maxlength="160"></label>
+        <div class="plan-times">
+            <label>日期<input type="date" name="date" min="0001-01-01" max="9999-12-31"></label>
+            <label>开始<input type="time" name="start"></label>
+            <label>结束<input type="time" name="end"></label>
+        </div>
+        <button id="unsetDate" type="button">移到待安排</button>
+        <label>说明<textarea name="description" rows="2"></textarea></label>
+        <div id="taskLinks"></div>
+        <details id="taskExtra">
+            <summary>子任务、备注与关联博客</summary>
+            <div id="subtaskList"></div>
+            <button type="button" id="addSubtask">＋ 子任务</button>
+            <div id="taskNotes"></div>
+            <label>新增备注<textarea name="note" rows="2"></textarea></label>
+        </details>
+        <p role="status"></p>
+        <footer><button type="submit" class="plan-primary">保存</button><button type="button" id="copyTask">再安排一次</button><button type="button" id="cancelTask">取消任务</button></footer>
+    </form>
+</dialog>
+<dialog id="draftDialog" class="workspace-dialog plan-dialog" aria-labelledby="draftTitle">
+    <form id="planPrompt">
+        <header><h2 id="draftTitle">AI 排期</h2><button type="button" data-close aria-label="关闭">×</button></header>
+        <label>想做什么，有哪些时间限制？<textarea name="instruction" rows="3" required maxlength="2000" placeholder="读书半小时，午饭后散步，晚上有一小时可以学习大模型。"></textarea></label>
+        <small>只发送你的要求和当天已有的任务名称、时段。确认后才会添加。</small>
+        <footer><button type="submit" class="plan-primary">生成安排</button><button type="button" id="stopPlan" hidden>停止</button></footer>
+    </form>
+    <p role="status"></p>
+    <form id="draftForm" hidden>
+        <div id="draftRows"></div>
+        <footer><button type="submit" class="plan-primary">加入当天安排</button><button type="button" data-close>放弃</button></footer>
+    </form>
+</dialog>
 </body>
 </html>

@@ -48,9 +48,13 @@
         openQuery('/search', 'match');
     });
 
+    // 聚焦输入框后提示问答快捷键，离开时恢复全局搜索提示。
+    const shortcut=form.querySelector('.workbench-shortcut');
+    input.addEventListener('focus',()=>{shortcut.textContent='Ctrl / ⌘ Enter 问 AI';});
+    input.addEventListener('blur',()=>{shortcut.textContent='Ctrl / ⌘ K';});
+
     askButton.addEventListener('click', function () {
-        askButton.closest('details').open = false;
-        openQuery('/ask', 'q');
+        Workspace.askAI(queryValue());
     });
 
     var date = document.getElementById('workbenchDate');

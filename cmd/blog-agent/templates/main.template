@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page="main">
+<html lang="zh-CN" data-page="main" data-viewer="{{.USER_ACCOUNT}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blogclaw · 工作台</title>
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=12">
-    <link rel="stylesheet" href="/css/workspace.css?v=2">
-    <link rel="stylesheet" href="/css/main.css?v=workbench-2">
-    <script defer src="/js/workspace.js?v=2"></script>
-    <script defer src="/js/workspace_tasks.js?v=2"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <link rel="stylesheet" href="/css/main.css?v=workbench-3">
+    <script defer src="/js/workspace.js?v=3"></script>
+    <script defer src="/js/workspace_tasks.js?v=3"></script>
 </head>
 <body class="workbench">
     <header class="workspace-nav workbench-nav" data-main-nav>
@@ -18,7 +18,6 @@
             <a href="/main" aria-current="page">工作台</a><a href="/link">博客</a><a href="/goal">目标</a>
         </nav>
         <details class="workspace-more"><summary>更多</summary><div>
-            <button id="askPIButton" type="button">问 PI</button>
             <a href="/reading">读书</a><a href="/exercise">锻炼</a><a href="/products">产品库</a>
             <a href="/clipboard">内贴板</a><a href="/tools">实用工具</a><a href="/insights">使用洞察</a>
             <a href="/public?account={{.USER_ACCOUNT}}">公开博客</a><a href="/account">账户</a><a href="/config">设置</a>
@@ -57,6 +56,7 @@
             <label class="sr-only" for="workspaceQuery">搜索博客、目标和任务</label>
             <input id="workspaceQuery" name="match" type="search" maxlength="120" autocomplete="off" placeholder="搜索博客、目标和任务" required>
             <kbd class="workbench-shortcut">Ctrl / ⌘ K</kbd><button type="submit">搜索</button>
+            <button id="askPIButton" type="button" title="Ctrl / ⌘ Enter 提问" aria-keyshortcuts="Control+Enter Meta+Enter">问 AI</button>
         </form>
         <div id="workbenchSuggestions" class="workspace-search-results" aria-label="搜索建议" aria-live="polite" hidden></div>
         <p id="queryHint" class="workbench-hint" aria-live="polite"></p>
@@ -90,6 +90,6 @@
     </main>
     {{template "main_celadon_script" .}}
     {{template "main_dunhuang_script" .}}
-    <script src="/js/main.js?v=workbench-2"></script>
+    <script src="/js/main.js?v=workbench-3"></script>
 </body>
 </html>

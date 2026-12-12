@@ -57,7 +57,7 @@ func TestMainTemplateKeepsOnlyPrimaryJobs(t *testing.T) {
 		`class="recent-card has-media"`, `loading="lazy"`, "迁移过程与关键决定",
 		`class="workbench-quote"`, `id="dailyQuote"`, "今日格言",
 		`id="celadonStage"`, `id="celadonCanvas"`, `data-celadon-mode="ambient"`,
-		`/js/celadon_rain_lab.js?v=11`, `/css/theme.css?v=12`, `/css/main.css?v=workbench-2`,
+		`/js/celadon_rain_lab.js?v=11`, `/css/theme.css?v=12`, `/css/main.css?v=workbench-3`,
 		`id="mainCeladonControls"`, `data-celadon-wind-direction`,
 		`data-celadon-setting="wind"`, `data-celadon-setting="rain"`,
 		`data-celadon-setting="lightPosition"`, `data-celadon-setting="lightVertical"`,

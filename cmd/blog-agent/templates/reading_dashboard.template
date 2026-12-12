@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/reading_dashboard_simple.css?v=1">
     <link rel="stylesheet" href="/css/reading_dashboard_unified.css?v=1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
 </head>
 <body>
     <main class="dashboard-shell site-shell">

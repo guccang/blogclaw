@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/book_detail_focus.css?v=1">
     <link rel="stylesheet" href="/css/book_detail_focus_unified.css?v=1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
 </head>
 <body data-book-id="{{.Book.ID}}" data-current-page="{{.Book.CurrentPage}}" data-total-pages="{{.Book.TotalPages}}" data-status="{{.Book.Status}}">
     <main class="book-shell site-shell">

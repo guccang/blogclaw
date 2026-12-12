@@ -1,13 +1,14 @@
 package piagent
 
 import (
-	"blog"
+	"context"
 	"errors"
 	"fmt"
+	"strings"
+
+	"blog"
 	"module"
 	"persistence"
-	"strings"
-	"time"
 )
 
 const (
@@ -25,7 +26,14 @@ var articleActionInstructions = map[string]string{
 
 // AskArticle answers against the article being read and only retrieves other blogs as supplements.
 func AskArticle(account, title, action, question, provider string) (Answer, error) {
-	startedAt := time.Now()
+	return AskArticleWithAccount(context.Background(), account, title, action, question, provider, nil, "")
+}
+
+// AskArticleWithAccount 保留阅读范围，只在用户点选解释时附上选段。
+func AskArticleWithAccount(ctx context.Context, account, title, action, question, provider string, history []Turn, selection string) (Answer, error) {
+	if !AllowSource(title) {
+		return Answer{}, errors.New("此内容不支持阅读助手")
+	}
 	instruction, ok := articleActionInstructions[strings.TrimSpace(action)]
 	if !ok {
 		return Answer{}, errors.New("unsupported article action")
@@ -42,11 +50,6 @@ func AskArticle(account, title, action, question, provider string) (Answer, erro
 	if article.Encrypt != 0 || article.AuthType&(module.EAuthType_encrypt|module.EAuthType_diary) != 0 {
 		return Answer{}, errors.New("PI reading assistant is disabled for encrypted articles and diaries")
 	}
-	cfg, err := loadProvider(account, provider)
-	if err != nil {
-		return Answer{}, err
-	}
-
 	articleContext := selectArticleContext(article.Content)
 	relatedContext := ""
 	sources := []string{}
@@ -67,11 +70,12 @@ func AskArticle(account, title, action, question, provider string) (Answer, erro
 		prompt += "\n\n站内关联资料：\n" + relatedContext
 	}
 
-	result, err := chat(cfg, prompt)
-	if err != nil {
-		return Answer{}, err
+	if selection != "" {
+		prompt += "\n\n用户选中的原文片段：\n" + limitRunes(selection, 2000)
 	}
-	return Answer{Text: result.Content, Provider: cfg.Name, Model: cfg.Model, Sources: sources, Usage: result.Usage, DurationMs: time.Since(startedAt).Milliseconds()}, nil
+	answer, err := completeWithAccount(ctx, account, provider, prompt, history)
+	answer.Sources = sources
+	return answer, err
 }
 
 func selectArticleContext(content string) string {
@@ -90,7 +94,7 @@ func buildRelatedArticleContext(currentTitle string, results []persistence.BlogC
 	seen := map[string]struct{}{currentTitle: {}}
 	remaining := maxRelatedContextRunes
 	for _, result := range results {
-		if _, exists := seen[result.Title]; exists {
+		if _, exists := seen[result.Title]; exists || !AllowSource(result.Title) {
 			continue
 		}
 		contentRunes := []rune(strings.TrimSpace(result.Content))

@@ -17,7 +17,33 @@
         const button=document.createElement('button'); button.type='button'; button.className='workspace-action'; button.textContent=label; button.setAttribute('aria-pressed',String(scope===key));
         button.addEventListener('click',()=>location.assign('/search?'+new URLSearchParams({match:input.value.trim(),scope:key}))); tabs.append(button);
     });
-    const ask=document.createElement('a'); ask.className='workspace-action'; ask.href='/ask?q='+encodeURIComponent(query); ask.textContent='用 PI 解答'; tabs.append(ask); form.after(tabs);
+    // 原地总结当前筛选结果，普通搜索和打开页面都不触发模型。
+    const panel=document.createElement('section');
+    panel.className='ai-results';panel.hidden=true;
+    const ask=document.createElement('button'), summarize=document.createElement('button');
+    ask.type=summarize.type='button';
+    ask.className=summarize.className='workspace-action';
+    ask.textContent='问 AI';summarize.textContent='总结结果';
+    tabs.append(ask,summarize);form.after(tabs,panel);
+    let chat;
+    // 只有结果摘要会附上本次搜索的关键词和筛选范围。
+    function openAI(summary) {
+        if (!query || input.value.trim()!==query) {Workspace.askAI(input.value);return;}
+        if (!chat) chat=Workspace.createChat(panel,{search:query,scope,onBusy:value=>{ask.disabled=summarize.disabled=value;}});
+        panel.hidden=false;
+        if (summary) chat.ask({question:'总结「'+query+'」的搜索结果，提炼共同点和可行动的建议。'});
+        else chat.ask({question:query});
+    }
+    ask.onclick=()=>openAI(false);
+    summarize.onclick=()=>openAI(true);
+    summarize.hidden=!query;
+    input.addEventListener('input',()=>{summarize.hidden=!query || input.value.trim()!==query;});
+    input.addEventListener('keydown',event=>{
+        if (!event.isComposing && event.key==='Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            openAI(false);
+        }
+    });
     // 结果标题与摘要使用文本节点，服务端高亮标签不会执行 HTML。
     function render(item,kind) {
         const row=document.createElement('article'); row.className='workspace-search-item';

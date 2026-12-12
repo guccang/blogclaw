@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page="search">
+<html lang="zh-CN" data-page="search" data-viewer="{{.USER_ACCOUNT}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,8 +7,12 @@
     <script src="/js/theme.js?v=9"></script>
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/query_page.css?v=unified-1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <link rel="stylesheet" href="/css/ai_chat.css?v=1">
+    <script defer src="/js/workspace.js?v=3"></script>
+    <script defer src="/js/workspace_tasks.js?v=3"></script>
+    <script defer src="/js/workspace_links.js?v=3"></script>
+    <script defer src="/js/ai_chat.js?v=1"></script>
 </head>
 <body>
     <header class="query-header site-shell site-hanging-nav">
@@ -40,6 +44,6 @@
             </div>
         </section>
     </main>
-    <script src="/js/search_results.js?v=core-ux-1"></script>
+    <script defer src="/js/search_results.js?v=3"></script>
 </body>
 </html>

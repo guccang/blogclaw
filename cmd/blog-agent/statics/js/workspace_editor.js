@@ -63,7 +63,7 @@
         try {
             const raw=sessionStorage.getItem('workspace-compose:'+draft); sessionStorage.removeItem('workspace-compose:'+draft);
             const data=raw?JSON.parse(raw):null;
-            if(data && Date.now()-data.created<30*60*1000) {
+            if(data && (!data.account || data.account===account) && Date.now()-data.created<30*60*1000) {
                 document.getElementById('title').value=data.title||''; textarea.value=data.content||''; context=data.context||{};
                 returnLink.href=Workspace.localURL(context.returnTo||returnLink.href); textarea.dispatchEvent(new Event('input',{bubbles:true})); refresh();
             }
@@ -71,7 +71,7 @@
     }
     document.addEventListener('input',refresh); document.addEventListener('change',refresh);
     window.addEventListener('beforeunload',event=>{if(snapshot()!==baseline||saving){event.preventDefault();event.returnValue='';}});
-    document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if(!saving)save.click();}});
+    document.addEventListener('keydown',event=>{if(!document.querySelector('dialog[open]')&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if(!saving)save.click();}});
     // 提交时锁定按钮并记录准确快照，不把提交之后的输入标记成已保存。
     function begin() { if(saving)return false; saving=true; submitted=snapshot(); save.disabled=true; status.textContent='正在保存…'; return true; }
     // 保存失败时恢复按钮并保留编辑内容。

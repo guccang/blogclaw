@@ -1,9 +1,7 @@
 package goal
 
 import (
-	"blog"
 	"encoding/json"
-	"module"
 	"net/http"
 	"net/url"
 	"sort"
@@ -39,10 +37,36 @@ func matchGoalItems(goals []Goal, query string) []SearchItem {
 				continue
 			}
 			params.Set("task", task.ID)
-			items = append(items, SearchItem{Title: task.Title, Snippet: g.Overview, URL: "/goal/manage?" + params.Encode(), Kind: "task", Status: task.Status, Period: g.Period})
+			day := asEntry(&g, task).Plan.Date
+			if day == "" {
+				day = "待安排"
+				if task.Status == "completed" || task.Status == "cancelled" {
+					day = g.Period
+				}
+			}
+			snippet := strings.TrimSpace(task.Description)
+			if snippet == "" {
+				snippet = g.Overview
+			}
+			if task.Plan != nil && task.Plan.Start != "" {
+				snippet = task.Plan.Start + "–" + task.Plan.End + " " + snippet
+			}
+			if runes := []rune(snippet); len(runes) > 240 {
+				snippet = string(runes[:240]) + "…"
+			}
+			items = append(items, SearchItem{Title: task.Title, Snippet: snippet, URL: "/goal/manage?" + params.Encode(), Kind: "task", Status: task.Status, Period: day})
 		}
 	}
 	return items
+}
+
+// SearchWithAccount 仅向搜索摘要提供当前账户的目标和任务摘要。
+func SearchWithAccount(account, query string) ([]SearchItem, error) {
+	goals, err := loadGoalsWithAccount(account)
+	if err != nil {
+		return nil, err
+	}
+	return matchGoalItems(goals, query), nil
 }
 
 // HandleSearchGoals 在已认证账户内搜索全部周期，分页返回匹配结果。
@@ -67,23 +91,15 @@ func HandleSearchGoals(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "关键词过长", http.StatusBadRequest)
 		return
 	}
-	goals := []Goal{}
+	items := []SearchItem{}
 	if query != "" {
-		for _, b := range blog.ListByTitlePrefixWithAccount(account, "目标_") {
-			if b.Encrypt != 0 || b.AuthType&(module.EAuthType_encrypt|module.EAuthType_diary) != 0 {
-				continue
-			}
-			var g Goal
-			if json.Unmarshal([]byte(b.Content), &g) != nil {
-				continue
-			}
-			switch g.Level {
-			case LevelDaily, LevelWeekly, LevelMonthly, LevelYearly:
-				goals = append(goals, g)
-			}
+		var err error
+		items, err = SearchWithAccount(account, query)
+		if err != nil {
+			http.Error(w, "目标搜索失败", http.StatusInternalServerError)
+			return
 		}
 	}
-	items := matchGoalItems(goals, query)
 	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
 	if offset < 0 {
 		offset = 0

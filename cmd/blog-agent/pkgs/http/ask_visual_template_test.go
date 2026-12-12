@@ -14,11 +14,11 @@ func TestAskTemplateUsesUnifiedVisualLanguage(t *testing.T) {
 	template := string(content)
 	for _, marker := range []string{
 		`data-page="ask"`,
-		`class="site-page-hero"`,
-		`data-symbol="editor"`,
-		`class="query-workspace site-section"`,
-		`class="standalone-query site-paper-panel"`,
-		`class="pi-answer site-paper-panel"`,
+		`id="askChat"`,
+		`data-viewer="{{.USER_ACCOUNT}}"`,
+		`/js/ai_chat.js`,
+		`/css/ai_chat.css`,
+		`/js/ask.js`,
 	} {
 		if !strings.Contains(template, marker) {
 			t.Fatalf("ask template missing %q", marker)
@@ -27,16 +27,17 @@ func TestAskTemplateUsesUnifiedVisualLanguage(t *testing.T) {
 }
 
 func TestAskStylesAreThemeScoped(t *testing.T) {
-	content, err := os.ReadFile("../../statics/css/query_page.css")
+	content, err := os.ReadFile("../../statics/css/ai_chat.css")
 	if err != nil {
 		t.Fatal(err)
 	}
 	styles := string(content)
 	for _, marker := range []string{
-		`html[data-page="ask"] .query-shell`,
-		`html[data-page="ask"] .pi-answer`,
-		`:root[data-theme="terminal"][data-page="ask"]`,
-		`:root[data-theme="watercolor"][data-page="ask"]`,
+		`#askPage`,
+		`.ai-input`,
+		`var(--ui-surface)`,
+		`var(--ui-text)`,
+		`.ai-reader`,
 	} {
 		if !strings.Contains(styles, marker) {
 			t.Fatalf("ask styles missing %q", marker)

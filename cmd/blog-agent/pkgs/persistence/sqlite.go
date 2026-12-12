@@ -4,14 +4,15 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"module"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"config"
 	_ "modernc.org/sqlite"
+
+	"config"
+	"module"
 )
 
 var sqliteDB *sql.DB
@@ -456,7 +457,7 @@ func SearchBlogsFTS(account, query string, limit int) ([]BlogSearchResult, error
 		COALESCE(snippet(blogs_fts, 2, '<mark>', '</mark>', '…', 18), '')
 		FROM blogs_fts JOIN blogs b ON b.rowid=blogs_fts.rowid
 		WHERE blogs_fts MATCH ? AND b.account=? AND b.encrypt=0 AND (b.auth_type & ?) = 0
-		ORDER BY bm25(blogs_fts) LIMIT ?`, strings.Join(quoted, " AND "), account, module.EAuthType_diary, queryLimit)
+		ORDER BY bm25(blogs_fts) LIMIT ?`, strings.Join(quoted, " AND "), account, module.EAuthType_diary|module.EAuthType_encrypt, queryLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -485,7 +486,7 @@ func SearchBlogsFTS(account, query string, limit int) ([]BlogSearchResult, error
 	// FTS5 的 unicode61 tokenizer 会把连续中文当成一个长 token。
 	// 例如“灵妖养成”无法由精确词“灵妖”召回，因此用 instr 做子串补召回。
 	whereParts := make([]string, 0, len(terms))
-	args := []any{account, module.EAuthType_diary}
+	args := []any{account, module.EAuthType_diary | module.EAuthType_encrypt}
 	for _, term := range terms {
 		whereParts = append(whereParts, `(instr(lower(title), lower(?)) > 0 OR instr(lower(content), lower(?)) > 0)`)
 		args = append(args, term, term)

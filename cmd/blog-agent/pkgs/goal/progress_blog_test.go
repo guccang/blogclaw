@@ -18,14 +18,9 @@ import (
 	"persistence"
 )
 
-func TestProgressBlogLinkRetry(t *testing.T) {
-	const (
-		account = "progress-fixture"
-		other   = "another-fixture"
-		period  = "2030-01-02"
-		taskID  = "same-task"
-		title   = "文章_实际保存标题"
-	)
+// initGoalFixture 隔离目标测试数据，在清理临时目录前关闭数据库。
+func initGoalFixture(t *testing.T, account string) string {
+	t.Helper()
 	root := t.TempDir()
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -49,6 +44,23 @@ func TestProgressBlogLinkRetry(t *testing.T) {
 	config.Init(cfg)
 	persistence.Init()
 	blog.Init()
+	t.Cleanup(func() {
+		if err := persistence.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return root
+}
+
+func TestProgressBlogLinkRetry(t *testing.T) {
+	const (
+		account = "progress-fixture"
+		other   = "another-fixture"
+		period  = "2030-01-02"
+		taskID  = "same-task"
+		title   = "文章_实际保存标题"
+	)
+	root := initGoalFixture(t, account)
 
 	for _, owner := range []string{account, other} {
 		if blog.AddBlogWithAccount(owner, &module.UploadedBlogData{Title: title, Content: "正文", Account: owner, AuthType: module.EAuthType_private}) != 0 {

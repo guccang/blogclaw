@@ -2,12 +2,14 @@ package persistence
 
 import (
 	"fmt"
+	"sync"
+
 	"module"
 	log "mylog"
-	"sync"
 )
 
 var persistence sync.Mutex
+var indexBuild sync.WaitGroup
 
 func Info() {
 	log.Debug(log.ModulePersistence, "SQLite persistence")
@@ -21,13 +23,26 @@ func Init() {
 		panic(fmt.Sprintf("initialize SQLite blog storage failed: %v", err))
 	}
 	log.InfoF(log.ModulePersistence, "SQLite storage initialized")
+	indexBuild.Add(1)
 	go func() {
+		defer indexBuild.Done()
 		if err := EnsureBlogChunks(); err != nil {
 			log.ErrorF(log.ModulePersistence, "build blog chunks failed: %v", err)
 			return
 		}
 		log.InfoF(log.ModulePersistence, "blog chunk index ready")
 	}()
+}
+
+// Close 在停止接收请求后等待分块索引完成，再释放 SQLite 文件句柄。
+func Close() error {
+	persistence.Lock()
+	defer persistence.Unlock()
+	indexBuild.Wait()
+	if sqliteDB == nil {
+		return nil
+	}
+	return sqliteDB.Close()
 }
 
 func SaveBlog(account string, item *module.Blog) error {

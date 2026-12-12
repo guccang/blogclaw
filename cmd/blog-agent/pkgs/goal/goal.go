@@ -1,16 +1,17 @@
 package goal
 
 import (
-	"blog"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"module"
-	log "mylog"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"blog"
+	"module"
+	log "mylog"
 )
 
 // Level constants for goal hierarchy
@@ -22,7 +23,7 @@ const (
 )
 
 // 目标以整份文档保存，串行化读-改-写，避免并发操作覆盖备注。
-var goalMutationMu sync.Mutex
+var goalMutationMu sync.RWMutex
 
 // Goal represents a unified goal at any level (daily/weekly/monthly/yearly)
 type Goal struct {
@@ -41,6 +42,7 @@ type Goal struct {
 
 // Task represents a sub-task within a goal
 type Task struct {
+	Plan             *TimePlan       `json:"plan,omitempty"` // 每日安排独立于原有的半天排期
 	ID               string          `json:"id"`
 	Title            string          `json:"title"`
 	Description      string          `json:"description,omitempty"`
@@ -238,6 +240,7 @@ func AddTask(account, level, period string, task Task) (*Task, error) {
 	if task.ID == "" {
 		task.ID = strconv.FormatInt(time.Now().UnixNano(), 10)
 	}
+	task.Plan = nil // 旧接口只维护原排期，精确时间统一由每日安排接口校验。
 	assignImportanceSchedules(goal, &task)
 	if err := validateTaskSource(account, goal, task.SourceTaskID); err != nil {
 		return nil, err
@@ -275,7 +278,8 @@ func UpdateTask(account, level, period, taskID string, updated Task) error {
 					return err
 				}
 			}
-			// 兼容历史上尚未排期的任务；一旦设置排期，就严格保证每天只有上午、下午两个槽位。
+			// 旧客户端更新任务时不能覆盖独立的每日排期。
+			updated.Plan = t.Plan
 			requireSchedule := len(t.EffectiveSchedules()) > 0
 			if err := validateTaskSchedule(goal, updated, taskID, requireSchedule); err != nil {
 				return err

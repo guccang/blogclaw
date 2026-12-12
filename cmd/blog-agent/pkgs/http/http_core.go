@@ -1,30 +1,30 @@
 package http
 
 import (
-	"auth"
-	"blog"
-	"config"
 	"encoding/json"
-	"exercise"
 	"fmt"
-	"module"
-	log "mylog"
 	h "net/http"
 	"net/url"
 	"os"
 	"path/filepath"
-	control "service"
 	"strconv"
 	"strings"
 	"time"
+
+	"auth"
+	"blog"
+	"config"
+	"exercise"
+	goalpkg "goal"
+	"module"
+	log "mylog"
+	control "service"
 	"tools"
 	// [Phase 1] wechat 模块已迁移至独立 wechat-agent
 	// [Phase 3] 以下模块已屏蔽，统一使用 goal + todolist
 	// "projectmgmt"
 	// "taskbreakdown"
 	// "yearplan"
-
-	goalpkg "goal"
 )
 
 // Info displays package version information
@@ -240,8 +240,11 @@ func Init() int {
 	h.HandleFunc("/api/blogs/fts", HandleBlogFTSSearch)
 	h.HandleFunc("/api/pi/ask", HandlePIAsk)
 	h.HandleFunc("/api/pi/article", HandlePIArticle)
+	h.HandleFunc("/api/pi/plan", requireAPIAuth(HandlePIDraft))
+	h.HandleFunc("/api/pi/write", requireAPIAuth(HandlePIDraft))
 	h.HandleFunc("/api/pi/usage", HandlePIUsage)
 	h.HandleFunc("/ask", HandleAskPage)
+	h.Handle("/assistant", h.RedirectHandler("/ask", h.StatusFound))
 	h.HandleFunc("/insights", HandleHookInsights)
 	h.HandleFunc("/api/hooks/insights", HandleHookInsightsAPI)
 	h.HandleFunc("/api/media/upload", HandleMediaUpload)
@@ -293,6 +296,7 @@ func Init() int {
 	// Goal management routes (unified daily/weekly/monthly/yearly)
 	h.HandleFunc("/goal", HandleGoal)
 	h.HandleFunc("/goal/manage", HandleGoalManage)
+	h.HandleFunc("/api/planner", requireAPIAuth(goalpkg.HandlePlanner))
 	h.HandleFunc("/api/goal", requireAPIAuth(goalpkg.HandleGetGoal))
 	h.HandleFunc("/api/goal/save", requireAPIAuth(goalpkg.HandleSaveGoal))
 	h.HandleFunc("/api/goal/task", requireAPIAuth(goalpkg.HandleAddGoalTask))

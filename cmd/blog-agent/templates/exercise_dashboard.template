@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="/css/theme.css?v=10">
     <link rel="stylesheet" href="/css/exercise_dashboard.css?v=3">
     <link rel="stylesheet" href="/css/exercise_dashboard_unified.css?v=1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
-    <script defer src="/js/workspace_tasks.js?v=1"></script>
-    <script defer src="/js/workspace_links.js?v=1"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
+    <script defer src="/js/workspace_tasks.js?v=3"></script>
+    <script defer src="/js/workspace_links.js?v=3"></script>
 </head>
 <body>
     <main class="exercise-shell site-shell">

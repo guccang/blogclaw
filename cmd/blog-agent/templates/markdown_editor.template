@@ -9,10 +9,12 @@
     <link rel="stylesheet" href="/css/markdown_editor.css?v=workspace-1">
     <link rel="stylesheet" href="/css/editor_workspace.css?v=1">
     <link rel="stylesheet" href="/css/editor_workspace_unified.css?v=theme-safe-area-1">
-    <link rel="stylesheet" href="/css/workspace.css?v=1">
-    <script defer src="/js/workspace.js?v=1"></script>
-    <script defer src="/js/workspace_tasks.js?v=1"></script>
-    <script defer src="/js/workspace_editor.js?v=2"></script>
+    <link rel="stylesheet" href="/css/workspace.css?v=3">
+    <script defer src="/js/workspace.js?v=3"></script>
+    <script defer src="/js/workspace_tasks.js?v=3"></script>
+    <script defer src="/js/workspace_editor.js?v=3"></script>
+    <link rel="stylesheet" href="/css/ai_chat.css?v=1">
+    <script defer src="/js/ai_write.js?v=1"></script>
 </head>
 <body class="workspace-page">
     <main class="writing-shell site-shell">
@@ -52,6 +54,7 @@
 
         <nav class="writing-toolbar site-paper-panel" aria-label="Markdown 工具栏">
             <div class="format-tools">
+                <button id="aiWrite" type="button" hidden>AI 写作</button>
                 <button id="btn-bold" type="button" title="粗体"><b>B</b></button>
                 <button id="btn-italic" type="button" title="斜体"><i>I</i></button>
                 <button id="btn-heading" type="button" title="标题">H</button>
